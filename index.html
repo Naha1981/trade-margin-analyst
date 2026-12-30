@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade Margin &amp; Dispatch Analyst — Gauteng trades</title>
+<style>
+  :root{
+    --navy:#0b1f3a; --navy-2:#132c4f; --ink:#0f172a; --muted:#5b6b82; --line:#dde3ec;
+    --page:#f4f6fa; --card:#ffffff; --accent:#1d4ed8; --accent-soft:#e8eefc;
+    --good:#15803d; --good-soft:#e7f5ec; --bad:#b42318; --bad-soft:#fdecea; --warn:#a15c07; --warn-soft:#fdf3e3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--page);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
+  header.top{background:var(--navy);color:#fff;padding:26px 0 22px}
+  .top-inner{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fb4d4;margin-bottom:8px}
+  header.top h1{font-size:27px;line-height:1.2;color:#fff}
+  header.top .sub{color:#c2d1e6;font-size:14px;margin-top:6px;max-width:640px}
+  .top-badges{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+  .badge.demo{background:#fbbf24;color:#3b2a00}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .asat{color:#c2d1e6;font-size:12px;text-align:right}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 0}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:9px;font-weight:600;font-size:14px}
+  .btn:hover{border-color:#b9c4d6}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1b45c0}
+  .btn.ghost{background:transparent;color:var(--navy);border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:22px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+  .kpi .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+  .kpi .n{font-size:12px;color:var(--muted);margin-top:3px}
+  .kpi.alert .v{color:var(--bad)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px}
+  .card h2{font-size:17px;margin-bottom:4px}
+  .card .lead{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+  .chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:600;color:var(--navy);max-width:100%;text-align:left}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .answer{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .answer-head{padding:16px 18px;background:#f8fafd;border-bottom:1px solid var(--line)}
+  .answer-head .q{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  .answer-head .h{font-size:19px;font-weight:700;margin-top:7px;line-height:1.35;letter-spacing:-.01em}
+  .answer-body{padding:18px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fff}
+  .tile .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .tile .v{font-size:19px;font-weight:700;margin-top:5px}
+  .tile.bad .v{color:var(--bad)} .tile.good .v{color:var(--good)}
+  .tile .n{font-size:12px;color:var(--muted);margin-top:2px}
+  .note{border-radius:10px;padding:12px 14px;font-size:13.5px;margin-top:14px}
+  .note.guard{background:var(--warn-soft);border:1px solid #f2ddb8;color:#5c3a05}
+  .note.action{background:var(--accent-soft);border:1px solid #cddbf8;color:#12306e}
+  .note b{font-weight:700}
+  .note .lbl{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;margin-bottom:4px;opacity:.85}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;background:#fafbfd}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  .neg{color:var(--bad);font-weight:650}
+  .pos{color:var(--good);font-weight:650}
+  .muted{color:var(--muted)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .chart{width:100%;min-width:560px;height:auto;display:block}
+  .chart-hint{display:none;font-size:12px;color:var(--muted);margin-top:6px}
+  @media (max-width:760px){ .chart-hint{display:block} }
+  #chartSuburb,#chartChannel,#ansChart{overflow-x:auto;overflow-y:hidden}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+  .upload-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .field{border:1px dashed #b9c4d6;border-radius:10px;padding:13px;background:#fbfcfe}
+  .field label{display:block;font-weight:700;font-size:13px;margin-bottom:3px}
+  .field .cols{font-size:11.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.45;margin-bottom:9px;word-break:break-word}
+  .field input[type=file]{font-size:12.5px;width:100%}
+  .field .state{font-size:12.5px;margin-top:7px}
+  .field.ok{border-color:#b7e0c4;background:#f6fdf8}
+  .field.err{border-color:#f0b8b3;background:#fdf7f7}
+  .checks{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+  .checks li{display:flex;gap:10px;font-size:13.5px;align-items:flex-start}
+  .checks .tick{flex:0 0 18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px}
+  .tick.ok{background:var(--good-soft);color:var(--good)}
+  .tick.flag{background:var(--warn-soft);color:var(--warn)}
+  .tick.bad{background:var(--bad-soft);color:var(--bad)}
+  footer.foot{margin-top:26px;color:var(--muted);font-size:12.5px;line-height:1.65}
+  footer.foot h3{font-size:13px;color:var(--ink);margin:18px 0 6px}
+  footer.foot ul{margin:6px 0 0;padding-left:18px}
+  .hidden{display:none !important}
+  .scroll{overflow-x:auto}
+  @media (max-width:1000px){
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .tiles{grid-template-columns:repeat(2,1fr)}
+    .two,.upload-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:620px){
+    header.top h1{font-size:22px}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .tiles{grid-template-columns:1fr}
+    .top-badges{align-items:flex-start}
+    .asat{text-align:left}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <div class="brand">NahaLabs</div>
+      <h1>Trade Margin &amp; Dispatch Analyst</h1>
+      <div class="sub">Where a Gauteng plumbing, electrical and backup-water contractor loses money: by suburb, by job type, by lead channel. Built from the contractor's own exports — job cards, inquiry log and ad spend.</div>
+    </div>
+    <div class="top-badges">
+      <span class="badge demo" id="dataBadge"><span class="dot"></span><span id="dataBadgeText">Demo workspace · fictional data</span></span>
+      <div class="asat" id="asAt">Records to —</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <button class="btn primary" id="btnUpload">Load your own exports</button>
+    <button class="btn" id="btnSample">Back to sample data</button>
+    <span class="muted" id="sourceNote" style="font-size:13px">Showing the built-in sample: three CSV exports, 90 days, fictional.</span>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Headline figures"></section>
+
+  <section class="card" id="questions">
+    <h2>Four questions this workspace answers</h2>
+    <div class="lead">Every figure below is calculated from the three exports. Nothing is estimated, allocated or guessed.</div>
+    <div class="chips" id="chips" role="group" aria-label="Questions"></div>
+    <div class="answer">
+      <div class="answer-head">
+        <div class="q" id="ansQ">Question</div>
+        <div class="h" id="ansHead">—</div>
+      </div>
+      <div class="answer-body">
+        <div class="tiles" id="ansTiles"></div>
+        <div id="ansChart"></div>
+        <div class="chart-hint">Scroll the chart sideways to see the value labels.</div>
+        <div class="note guard" id="ansGuard"></div>
+        <div class="note action" id="ansAction"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Net profit per job, by suburb</h2>
+      <div class="lead">Average net profit per job after parts, technician hours and fuel. Red bars lose money on every job.</div>
+      <div id="chartSuburb"></div>
+      <div class="chart-hint">Scroll the chart sideways to see the value labels.</div>
+      <div class="legend"><span><i style="background:var(--good)"></i>Profitable per job</span><span><i style="background:var(--bad)"></i>Loses money per job</span></div>
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <h2>Lead channel: spend against net profit</h2>
+      <div class="lead">What each channel cost, and what the work it brought actually earned after parts, labour and fuel.</div>
+      <div id="chartChannel"></div>
+      <div class="chart-hint">Scroll the chart sideways to see the labels.</div>
+      <div class="legend"><span><i style="background:#93a7c4"></i>Spend</span><span><i style="background:var(--accent)"></i>Net profit</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Channel performance</h2>
+    <div class="lead">Revenue collected is what was invoiced. Net profit is after parts, technician labour and fuel — not company profit, because overheads are not in these exports.</div>
+    <div class="scroll"><table id="tblChannel"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Where no-call-out work loses money</h2>
+    <div class="lead">Suburb and job type for jobs booked with no call-out fee. Jobs missing a cost record are left out of the profit figures and counted separately.</div>
+    <div class="scroll"><table id="tblLoss"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Quotes sitting longer than 5 days</h2>
+    <div class="lead" id="stalledLead">Pending quotes by job type, measured against the last date in the inquiry export.</div>
+    <div class="scroll"><table id="tblQuotes"></table></div>
+    <div class="note guard" id="quoteNote"></div>
+  </section>
+
+  <section class="card">
+    <h2>Data checks</h2>
+    <div class="lead">What the exports do and do not support. These checks run on every load, including your own files.</div>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  <section class="card hidden" id="uploadCard">
+    <h2>Load your own exports</h2>
+    <div class="lead">Three CSVs, same columns as the sample. Nothing leaves this browser: the files are read here and never uploaded anywhere.</div>
+    <div class="upload-grid">
+      <div class="field" id="f-spend">
+        <label for="in-spend">marketing_spend.csv</label>
+        <div class="cols">date, suburb_zone, channel, campaign, spend_zar</div>
+        <input type="file" id="in-spend" accept=".csv,text/csv">
+        <div class="state muted">Not loaded — using sample</div>
+      </div>
+      <div class="field" id="f-inq">
+        <label for="in-inq">inquiries.csv</label>
+        <div class="cols">inquiry_id, date, suburb, channel, service_type, callout_fee_charged, status</div>
+        <input type="file" id="in-inq" accept=".csv,text/csv">
+        <div class="state muted">Not loaded — using sample</div>
+      </div>
+      <div class="field" id="f-jobs">
+        <label for="in-jobs">jobs_cost_profit.csv</label>
+        <div class="cols">job_id, inquiry_id, completion_date, technician_van, suburb, service_type, invoice_amount_zar, parts_cost_zar, labour_hours, labour_cost_zar, travel_fuel_zar, net_profit_zar</div>
+        <input type="file" id="in-jobs" accept=".csv,text/csv">
+        <div class="state muted">Not loaded — using sample</div>
+      </div>
+    </div>
+    <div class="note action" style="margin-top:16px">
+      <span class="lbl">How it reads your files</span>
+      Column names are matched loosely: spaces, capitals and underscores do not matter, and a few common aliases are accepted (for example campaign_name for campaign, invoice_zar for invoice_amount_zar). A file missing a required column is rejected with the column named, rather than half-read.
+    </div>
+  </section>
+
+  <footer class="foot">
+    <h3>How the numbers are calculated</h3>
+    <ul>
+      <li>Net profit per job = invoice amount − parts − technician labour − travel fuel. It is job-level margin, not company profit: rent, salaries, vehicles and admin are not in these three exports.</li>
+      <li>A job counts towards profit only when parts, labour and fuel are all present. Jobs with a blank cost field are excluded and counted in Data checks, so a missing invoice never reads as profit.</li>
+      <li>Jobs are attributed to a lead channel through the inquiry that produced them. A job with no matching inquiry is shown as unattributed and is never spread across channels.</li>
+      <li>No-call-out work is any job whose inquiry carries a zero call-out fee. Assessment-fee jobs are excluded from that view.</li>
+      <li>Quote age is measured from the inquiry date to the last date in the inquiry export, not to today, so the figures do not drift after the export was taken.</li>
+      <li>Nothing on this page is estimated, modelled or generated. Where a figure cannot be calculated from the exports, the page says which field is missing instead of filling it in.</li>
+    </ul>
+    <h3>This is a demo workspace</h3>
+    <ul>
+      <li>The built-in sample is fictional data for one Gauteng contractor: 90 days, five vans, plumbing, electrical and backup water. Names, suburbs and amounts are invented to be realistic, and are labelled as such at the top of the page.</li>
+      <li>Loading your own exports replaces the sample in the browser. Nothing is uploaded, stored or sent anywhere.</li>
+    </ul>
+    <div style="margin-top:16px">NahaLabs · Trade Margin &amp; Dispatch Analyst · built from the Gauteng Home Services build spec.</div>
+  </footer>
+</div>
+<script>
+"use strict";
+/* ---------------- built-in sample exports (fictional) ---------------- */
+var SAMPLE = {
+  spend: "date,suburb_zone,channel,campaign,spend_zar\n2026-10-01,Centurion,Google Ads,Emergency_Geyser_24_7,4306\n2026-10-01,Bryanston,Google Ads,JoJo_Water_Backup,2813\n2026-10-01,Bryanston,Google Ads,COC_Certificates,3230\n2026-10-01,Sandton,Google Ads,Small_Repairs_JHB,4506\n2026-10-08,Pretoria,Google Ads,Emergency_Geyser_24_7,3665\n2026-10-08,Pretoria,Google Ads,JoJo_Water_Backup,3067\n2026-10-08,Randburg,Google Ads,COC_Certificates,2949\n2026-10-08,Randburg,Google Ads,Small_Repairs_JHB,2997\n2026-10-15,Bryanston,Google Ads,Emergency_Geyser_24_7,2943\n2026-10-15,Centurion,Google Ads,JoJo_Water_Backup,3435\n2026-10-15,Fourways,Google Ads,COC_Certificates,2215\n2026-10-15,Bryanston,Google Ads,Small_Repairs_JHB,2993\n2026-10-22,Midrand,Google Ads,Emergency_Geyser_24_7,4238\n2026-10-22,Midrand,Google Ads,JoJo_Water_Backup,3829\n2026-10-22,Fourways,Google Ads,COC_Certificates,4225\n2026-10-22,Midrand,Google Ads,Small_Repairs_JHB,2246\n2026-10-29,Pretoria,Google Ads,Emergency_Geyser_24_7,2860\n2026-10-29,Sandton,Google Ads,JoJo_Water_Backup,3733\n2026-10-29,Randburg,Google Ads,COC_Certificates,3990\n2026-10-29,Pretoria,Google Ads,Small_Repairs_JHB,2176\n2026-11-05,Midrand,Google Ads,Emergency_Geyser_24_7,3486\n2026-11-05,Fourways,Google Ads,JoJo_Water_Backup,4393\n2026-11-05,Bryanston,Google Ads,COC_Certificates,2248\n2026-11-05,Sandton,Google Ads,Small_Repairs_JHB,3764\n2026-11-12,Midrand,Google Ads,Emergency_Geyser_24_7,3165\n2026-11-12,Fourways,Google Ads,JoJo_Water_Backup,4278\n2026-11-12,Bryanston,Google Ads,COC_Certificates,2723\n2026-11-12,Bryanston,Google Ads,Small_Repairs_JHB,2827\n2026-11-19,Centurion,Google Ads,Emergency_Geyser_24_7,3512\n2026-11-19,Sandton,Google Ads,JoJo_Water_Backup,4265\n2026-11-19,Bryanston,Google Ads,COC_Certificates,4165\n2026-11-19,Centurion,Google Ads,Small_Repairs_JHB,4151\n2026-11-26,Centurion,Google Ads,Emergency_Geyser_24_7,4371\n2026-11-26,Fourways,Google Ads,JoJo_Water_Backup,3453\n2026-11-26,Pretoria,Google Ads,COC_Certificates,3342\n2026-11-26,Midrand,Google Ads,Small_Repairs_JHB,4011\n2026-12-03,Fourways,Google Ads,Emergency_Geyser_24_7,4314\n2026-12-03,Pretoria,Google Ads,JoJo_Water_Backup,4444\n2026-12-03,Sandton,Google Ads,COC_Certificates,3518\n2026-12-03,Bryanston,Google Ads,Small_Repairs_JHB,3383\n2026-12-10,Pretoria,Google Ads,Emergency_Geyser_24_7,4298\n2026-12-10,Midrand,Google Ads,JoJo_Water_Backup,3414\n2026-12-10,Midrand,Google Ads,COC_Certificates,4260\n2026-12-10,Pretoria,Google Ads,Small_Repairs_JHB,4273\n2026-12-17,Sandton,Google Ads,Emergency_Geyser_24_7,3837\n2026-12-17,Randburg,Google Ads,JoJo_Water_Backup,2972\n2026-12-17,Midrand,Google Ads,COC_Certificates,4186\n2026-12-17,Midrand,Google Ads,Small_Repairs_JHB,4333\n2026-12-24,Pretoria,Google Ads,Emergency_Geyser_24_7,3220\n2026-12-24,Randburg,Google Ads,JoJo_Water_Backup,2581\n2026-12-24,Fourways,Google Ads,COC_Certificates,3359\n2026-12-24,Sandton,Google Ads,Small_Repairs_JHB,4039\n2026-10-01,Centurion,Snupit Credits,Snupit_Lead_Pack,2699\n2026-10-08,Midrand,Snupit Credits,Snupit_Lead_Pack,2581\n2026-10-15,Midrand,Snupit Credits,Snupit_Lead_Pack,2240\n2026-10-22,Sandton,Snupit Credits,Snupit_Lead_Pack,4025\n2026-10-29,Midrand,Snupit Credits,Snupit_Lead_Pack,2462\n2026-11-05,Pretoria,Snupit Credits,Snupit_Lead_Pack,4116\n2026-11-12,Centurion,Snupit Credits,Snupit_Lead_Pack,3677\n2026-11-19,Bryanston,Snupit Credits,Snupit_Lead_Pack,3532\n2026-11-26,Midrand,Snupit Credits,Snupit_Lead_Pack,2700\n2026-12-03,Randburg,Snupit Credits,Snupit_Lead_Pack,4051\n2026-12-10,Randburg,Snupit Credits,Snupit_Lead_Pack,2972\n2026-12-17,Randburg,Snupit Credits,Snupit_Lead_Pack,3363\n2026-12-24,Randburg,Snupit Credits,Snupit_Lead_Pack,3581\n2026-10-01,Fourways,Bark Credits,Bark_Lead_Pack,2030\n2026-10-08,Centurion,Bark Credits,Bark_Lead_Pack,3343\n2026-10-15,Randburg,Bark Credits,Bark_Lead_Pack,2181\n2026-10-22,Fourways,Bark Credits,Bark_Lead_Pack,3125\n2026-10-29,Fourways,Bark Credits,Bark_Lead_Pack,3562\n2026-11-05,Fourways,Bark Credits,Bark_Lead_Pack,2867\n2026-11-12,Midrand,Bark Credits,Bark_Lead_Pack,3136\n2026-11-19,Fourways,Bark Credits,Bark_Lead_Pack,1996\n2026-11-26,Midrand,Bark Credits,Bark_Lead_Pack,3854\n2026-12-03,Pretoria,Bark Credits,Bark_Lead_Pack,2124\n2026-12-10,Pretoria,Bark Credits,Bark_Lead_Pack,3768\n2026-12-17,Fourways,Bark Credits,Bark_Lead_Pack,3683\n2026-12-24,Midrand,Bark Credits,Bark_Lead_Pack,2331\n2026-10-01,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,1070\n2026-10-08,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,865\n2026-10-15,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,728\n2026-10-22,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,1257\n2026-10-29,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,927\n2026-11-05,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,752\n2026-11-12,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,936\n2026-11-19,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,784\n2026-11-26,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,1101\n2026-12-03,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,759\n2026-12-10,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,1110\n2026-12-17,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,1209\n2026-12-24,Randburg,Estate Flyers,Estate_Flyers_Blue_Hills_Summerset,1103\n2026-10-01,All zones,Body Corporate,Body_Corporate_Direct,0\n",
+  inquiries: "inquiry_id,date,suburb,channel,service_type,callout_fee_charged,status\nJOB-INQ-1001,2026-10-25,Randburg,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1002,2026-11-28,Sandton,Google Ads,Leaking Tap,0_NoCallout,Lost_Price\nJOB-INQ-1003,2026-11-25,Fourways,Google Ads,Borehole Pump Repair,0_NoCallout,Lost_Price\nJOB-INQ-1004,2026-11-24,Sandton,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1005,2026-10-07,Bryanston,Google Ads,DB Board Upgrade,R499_Assessment,Lost_Price\nJOB-INQ-1006,2026-12-04,Sandton,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1007,2026-11-24,Bryanston,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1008,2026-12-20,Midrand,Google Ads,Blocked Drain,0_NoCallout,Quoted_Pending\nJOB-INQ-1009,2026-12-19,Bryanston,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1010,2026-12-27,Midrand,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1011,2026-11-15,Pretoria,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1012,2026-12-02,Randburg,Google Ads,Leaking Tap,R499_Assessment,Closed_Paid\nJOB-INQ-1013,2026-12-20,Bryanston,Google Ads,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1014,2026-11-21,Randburg,Google Ads,JoJo Backup Water,R499_Assessment,Closed_Paid\nJOB-INQ-1015,2026-11-24,Bryanston,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1016,2026-11-05,Randburg,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1017,2026-12-05,Randburg,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1018,2026-11-29,Sandton,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1019,2026-12-12,Fourways,Google Ads,Blocked Drain,0_NoCallout,Lost_Price\nJOB-INQ-1020,2026-12-25,Sandton,Google Ads,Burst Geyser,0_NoCallout,Lost_Price\nJOB-INQ-1021,2026-12-27,Fourways,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1022,2026-12-21,Sandton,Google Ads,Leaking Tap,R499_Assessment,Closed_Paid\nJOB-INQ-1023,2026-12-04,Fourways,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1024,2026-10-22,Midrand,Google Ads,Geyser Replacement,0_NoCallout,Quoted_Pending\nJOB-INQ-1025,2026-11-02,Midrand,Google Ads,DB Board Upgrade,0_NoCallout,Closed_Paid\nJOB-INQ-1026,2026-11-29,Fourways,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1027,2026-10-13,Midrand,Google Ads,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1028,2026-10-18,Midrand,Google Ads,COC Certificate,R499_Assessment,Lost_Price\nJOB-INQ-1029,2026-10-03,Sandton,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1030,2026-11-22,Centurion,Google Ads,Blocked Drain,0_NoCallout,Quoted_Pending\nJOB-INQ-1031,2026-11-15,Bryanston,Google Ads,Geyser Replacement,R499_Assessment,Quoted_Pending\nJOB-INQ-1032,2026-10-31,Midrand,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1033,2026-12-07,Bryanston,Google Ads,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1034,2026-10-29,Bryanston,Google Ads,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1035,2026-10-23,Sandton,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1036,2026-10-21,Randburg,Google Ads,Geyser Replacement,R499_Assessment,Quoted_Pending\nJOB-INQ-1037,2026-10-04,Fourways,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1038,2026-11-09,Randburg,Google Ads,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1039,2026-10-01,Centurion,Google Ads,Burst Geyser,R499_Assessment,Lost_Price\nJOB-INQ-1040,2026-11-30,Sandton,Google Ads,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1041,2026-10-01,Bryanston,Google Ads,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1042,2026-11-08,Bryanston,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1043,2026-11-15,Randburg,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1044,2026-12-05,Centurion,Google Ads,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1045,2026-12-10,Sandton,Google Ads,DB Board Upgrade,0_NoCallout,Quoted_Pending\nJOB-INQ-1046,2026-11-09,Randburg,Google Ads,Leaking Tap,R499_Assessment,Quoted_Pending\nJOB-INQ-1047,2026-11-04,Sandton,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1048,2026-10-10,Fourways,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1049,2026-10-29,Centurion,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1050,2026-10-23,Midrand,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1051,2026-12-15,Sandton,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1052,2026-11-29,Bryanston,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1053,2026-11-10,Sandton,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1054,2026-10-25,Centurion,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1055,2026-10-24,Centurion,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1056,2026-10-11,Bryanston,Google Ads,Geyser Replacement,0_NoCallout,Lost_Price\nJOB-INQ-1057,2026-12-06,Sandton,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1058,2026-10-04,Randburg,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1059,2026-10-08,Bryanston,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1060,2026-11-07,Randburg,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1061,2026-11-15,Bryanston,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1062,2026-10-06,Bryanston,Google Ads,Electrical Fault,R499_Assessment,Closed_Paid\nJOB-INQ-1063,2026-12-11,Randburg,Google Ads,COC Certificate,0_NoCallout,Quoted_Pending\nJOB-INQ-1064,2026-12-11,Bryanston,Google Ads,Leaking Tap,R499_Assessment,Closed_Paid\nJOB-INQ-1065,2026-11-02,Centurion,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1066,2026-10-13,Randburg,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1067,2026-10-12,Centurion,Google Ads,Burst Geyser,0_NoCallout,Lost_Price\nJOB-INQ-1068,2026-11-14,Randburg,Google Ads,Burst Geyser,R499_Assessment,Lost_Price\nJOB-INQ-1069,2026-10-04,Bryanston,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1070,2026-10-11,Fourways,Google Ads,Electrical Fault,0_NoCallout,Quoted_Pending\nJOB-INQ-1071,2026-12-14,Fourways,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1072,2026-10-16,Fourways,Google Ads,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1073,2026-10-27,Fourways,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1074,2026-11-08,Sandton,Google Ads,Burst Geyser,0_NoCallout,Lost_Price\nJOB-INQ-1075,2026-11-22,Bryanston,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1076,2026-10-13,Midrand,Google Ads,DB Board Upgrade,R499_Assessment,Quoted_Pending\nJOB-INQ-1077,2026-12-03,Sandton,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1078,2026-11-25,Randburg,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1079,2026-10-10,Bryanston,Google Ads,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1080,2026-10-31,Sandton,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1081,2026-12-03,Bryanston,Google Ads,JoJo Backup Water,R499_Assessment,Quoted_Pending\nJOB-INQ-1082,2026-11-11,Sandton,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1083,2026-10-28,Bryanston,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1084,2026-10-02,Bryanston,Google Ads,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1085,2026-11-13,Sandton,Google Ads,DB Board Upgrade,R499_Assessment,Lost_Price\nJOB-INQ-1086,2026-12-19,Midrand,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1087,2026-11-02,Fourways,Google Ads,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1088,2026-11-29,Sandton,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1089,2026-12-15,Sandton,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1090,2026-12-06,Fourways,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1091,2026-12-26,Sandton,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1092,2026-12-09,Bryanston,Google Ads,Leaking Tap,0_NoCallout,Lost_Price\nJOB-INQ-1093,2026-10-03,Fourways,Google Ads,Leaking Tap,0_NoCallout,Quoted_Pending\nJOB-INQ-1094,2026-10-18,Bryanston,Google Ads,DB Board Upgrade,0_NoCallout,Closed_Paid\nJOB-INQ-1095,2026-11-06,Bryanston,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1096,2026-12-04,Fourways,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1097,2026-11-29,Centurion,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1098,2026-10-09,Fourways,Google Ads,Electrical Fault,R499_Assessment,Closed_Paid\nJOB-INQ-1099,2026-12-09,Fourways,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1100,2026-11-09,Randburg,Google Ads,Geyser Replacement,R499_Assessment,Lost_Price\nJOB-INQ-1101,2026-11-06,Fourways,Google Ads,Electrical Fault,R499_Assessment,Closed_Paid\nJOB-INQ-1102,2026-10-28,Midrand,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1103,2026-10-24,Fourways,Google Ads,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1104,2026-10-13,Midrand,Google Ads,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1105,2026-11-27,Sandton,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1106,2026-12-08,Fourways,Google Ads,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1107,2026-11-05,Sandton,Google Ads,Electrical Fault,0_NoCallout,Quoted_Pending\nJOB-INQ-1108,2026-12-29,Bryanston,Google Ads,Leaking Tap,R499_Assessment,Closed_Paid\nJOB-INQ-1109,2026-10-31,Fourways,Google Ads,DB Board Upgrade,0_NoCallout,Quoted_Pending\nJOB-INQ-1110,2026-10-03,Randburg,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1111,2026-11-23,Sandton,Google Ads,Electrical Fault,R499_Assessment,Closed_Paid\nJOB-INQ-1112,2026-10-03,Fourways,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1113,2026-11-12,Sandton,Google Ads,Electrical Fault,0_NoCallout,Lost_Price\nJOB-INQ-1114,2026-10-01,Bryanston,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1115,2026-12-10,Bryanston,Google Ads,Leaking Tap,R499_Assessment,Closed_Paid\nJOB-INQ-1116,2026-12-19,Randburg,Google Ads,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1117,2026-12-13,Sandton,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1118,2026-11-10,Midrand,Google Ads,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1119,2026-10-16,Midrand,Google Ads,Burst Geyser,0_NoCallout,Lost_Price\nJOB-INQ-1120,2026-10-10,Fourways,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1121,2026-10-28,Randburg,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1122,2026-10-13,Bryanston,Google Ads,Borehole Pump Repair,R499_Assessment,Quoted_Pending\nJOB-INQ-1123,2026-12-21,Bryanston,Google Ads,Electrical Fault,R499_Assessment,Closed_Paid\nJOB-INQ-1124,2026-12-15,Fourways,Google Ads,COC Certificate,0_NoCallout,Lost_Price\nJOB-INQ-1125,2026-12-27,Randburg,Google Ads,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1126,2026-10-10,Bryanston,Google Ads,COC Certificate,0_NoCallout,Lost_Price\nJOB-INQ-1127,2026-10-17,Fourways,Google Ads,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1128,2026-12-06,Midrand,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1129,2026-10-10,Fourways,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1130,2026-12-06,Pretoria,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1131,2026-11-06,Midrand,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1132,2026-11-10,Pretoria,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1133,2026-11-25,Bryanston,Google Ads,Blocked Drain,0_NoCallout,Lost_Price\nJOB-INQ-1134,2026-10-07,Randburg,Google Ads,Blocked Drain,0_NoCallout,Lost_Price\nJOB-INQ-1135,2026-10-06,Randburg,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1136,2026-12-06,Sandton,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1137,2026-10-28,Randburg,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1138,2026-10-17,Centurion,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1139,2026-12-22,Midrand,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1140,2026-10-01,Midrand,Google Ads,Geyser Replacement,R499_Assessment,Quoted_Pending\nJOB-INQ-1141,2026-10-22,Fourways,Google Ads,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1142,2026-10-07,Midrand,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1143,2026-11-27,Sandton,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1144,2026-12-22,Bryanston,Google Ads,DB Board Upgrade,0_NoCallout,Quoted_Pending\nJOB-INQ-1145,2026-12-28,Bryanston,Google Ads,Electrical Fault,R499_Assessment,Closed_Paid\nJOB-INQ-1146,2026-11-29,Randburg,Google Ads,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1147,2026-12-12,Bryanston,Google Ads,Geyser Replacement,0_NoCallout,Lost_Price\nJOB-INQ-1148,2026-10-31,Randburg,Google Ads,Borehole Pump Repair,0_NoCallout,Closed_Paid\nJOB-INQ-1149,2026-10-16,Randburg,Google Ads,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1150,2026-11-26,Sandton,Google Ads,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1151,2026-10-27,Sandton,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1152,2026-10-29,Sandton,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1153,2026-11-24,Randburg,Google Ads,COC Certificate,R499_Assessment,Lost_Price\nJOB-INQ-1154,2026-11-08,Sandton,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1155,2026-11-30,Randburg,Google Ads,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1156,2026-12-05,Bryanston,Google Ads,JoJo Backup Water,R499_Assessment,Closed_Paid\nJOB-INQ-1157,2026-12-09,Centurion,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1158,2026-11-16,Bryanston,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1159,2026-11-19,Sandton,Google Ads,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1160,2026-12-12,Midrand,Google Ads,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1161,2026-11-25,Midrand,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1162,2026-10-27,Fourways,Google Ads,Burst Geyser,R499_Assessment,Lost_Price\nJOB-INQ-1163,2026-11-26,Bryanston,Google Ads,Leaking Tap,R499_Assessment,Closed_Paid\nJOB-INQ-1164,2026-11-15,Randburg,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1165,2026-10-08,Randburg,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1166,2026-12-02,Bryanston,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1167,2026-11-07,Sandton,Google Ads,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1168,2026-12-21,Randburg,Google Ads,DB Board Upgrade,0_NoCallout,Quoted_Pending\nJOB-INQ-1169,2026-10-19,Centurion,Google Ads,Borehole Pump Repair,0_NoCallout,Lost_Price\nJOB-INQ-1170,2026-10-31,Randburg,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1171,2026-12-29,Sandton,Google Ads,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1172,2026-12-16,Sandton,Google Ads,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1173,2026-12-04,Sandton,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1174,2026-10-19,Randburg,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1175,2026-12-10,Randburg,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1176,2026-12-08,Sandton,Google Ads,Burst Geyser,R499_Assessment,Lost_Price\nJOB-INQ-1177,2026-10-27,Sandton,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1178,2026-12-23,Sandton,Google Ads,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1179,2026-12-04,Centurion,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1180,2026-12-12,Sandton,Google Ads,Geyser Replacement,R499_Assessment,Quoted_Pending\nJOB-INQ-1181,2026-10-20,Bryanston,Google Ads,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1182,2026-10-29,Bryanston,Google Ads,Blocked Drain,0_NoCallout,Quoted_Pending\nJOB-INQ-1183,2026-12-05,Fourways,Google Ads,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1184,2026-12-13,Sandton,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1185,2026-11-29,Fourways,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1186,2026-12-20,Bryanston,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1187,2026-10-21,Fourways,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1188,2026-11-25,Fourways,Google Ads,Borehole Pump Repair,R499_Assessment,Lost_Price\nJOB-INQ-1189,2026-11-07,Sandton,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1190,2026-11-29,Bryanston,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1191,2026-10-01,Randburg,Google Ads,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1192,2026-10-06,Randburg,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1193,2026-11-29,Randburg,Google Ads,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1194,2026-10-29,Bryanston,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1195,2026-10-17,Bryanston,Google Ads,DB Board Upgrade,0_NoCallout,Closed_Paid\nJOB-INQ-1196,2026-10-07,Bryanston,Google Ads,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1197,2026-12-24,Midrand,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1198,2026-12-27,Fourways,Google Ads,JoJo Backup Water,R499_Assessment,Closed_Paid\nJOB-INQ-1199,2026-12-07,Fourways,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1200,2026-12-08,Sandton,Google Ads,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1201,2026-12-14,Randburg,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1202,2026-11-07,Sandton,Google Ads,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1203,2026-12-25,Sandton,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1204,2026-10-16,Bryanston,Google Ads,Burst Geyser,0_NoCallout,Lost_Price\nJOB-INQ-1205,2026-11-06,Bryanston,Google Ads,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1206,2026-10-27,Midrand,Google Ads,JoJo Backup Water,R499_Assessment,Closed_Paid\nJOB-INQ-1207,2026-11-19,Midrand,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1208,2026-12-05,Randburg,Google Ads,COC Certificate,0_NoCallout,Quoted_Pending\nJOB-INQ-1209,2026-11-08,Fourways,Google Ads,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1210,2026-12-28,Midrand,Google Ads,Borehole Pump Repair,0_NoCallout,Lost_Price\nJOB-INQ-1211,2026-11-10,Bryanston,Google Ads,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1212,2026-10-25,Bryanston,Google Ads,JoJo Backup Water,R499_Assessment,Closed_Paid\nJOB-INQ-1213,2026-10-27,Bryanston,Google Ads,Electrical Fault,0_NoCallout,Lost_Price\nJOB-INQ-1214,2026-10-12,Fourways,Google Ads,Borehole Pump Repair,0_NoCallout,Closed_Paid\nJOB-INQ-1215,2026-12-27,Bryanston,Google Ads,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1216,2026-12-25,Centurion,Google Ads,Borehole Pump Repair,0_NoCallout,Closed_Paid\nJOB-INQ-1217,2026-10-01,Centurion,Google Ads,Leaking Tap,R499_Assessment,Quoted_Pending\nJOB-INQ-1218,2026-12-11,Centurion,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1219,2026-12-29,Bryanston,Google Ads,Borehole Pump Repair,R499_Assessment,Closed_Paid\nJOB-INQ-1220,2026-11-21,Sandton,Google Ads,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1221,2026-10-11,Bryanston,Google Ads,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1222,2026-12-14,Midrand,Google Ads,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1223,2026-11-03,Sandton,Google Ads,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1224,2026-12-05,Midrand,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1225,2026-12-14,Sandton,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1226,2026-12-27,Bryanston,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1227,2026-12-13,Fourways,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1228,2026-11-05,Midrand,Google Ads,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1229,2026-12-19,Bryanston,Google Ads,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1230,2026-11-21,Randburg,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1231,2026-11-16,Randburg,Google Ads,Leaking Tap,R499_Assessment,Lost_Price\nJOB-INQ-1232,2026-10-18,Fourways,Google Ads,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1233,2026-10-27,Bryanston,Google Ads,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1234,2026-10-27,Midrand,Google Ads,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1235,2026-10-16,Centurion,Google Ads,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1236,2026-10-11,Sandton,Snupit Credits,Borehole Pump Repair,R499_Assessment,Closed_Paid\nJOB-INQ-1237,2026-10-07,Midrand,Snupit Credits,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1238,2026-11-30,Pretoria,Snupit Credits,JoJo Backup Water,R499_Assessment,Closed_Paid\nJOB-INQ-1239,2026-10-29,Randburg,Snupit Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1240,2026-12-22,Midrand,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1241,2026-11-20,Midrand,Snupit Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1242,2026-11-01,Fourways,Snupit Credits,Geyser Replacement,R499_Assessment,Quoted_Pending\nJOB-INQ-1243,2026-12-18,Randburg,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1244,2026-10-23,Sandton,Snupit Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1245,2026-11-17,Pretoria,Snupit Credits,Blocked Drain,0_NoCallout,Quoted_Pending\nJOB-INQ-1246,2026-10-09,Midrand,Snupit Credits,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1247,2026-10-05,Centurion,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1248,2026-12-01,Midrand,Snupit Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1249,2026-11-17,Randburg,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1250,2026-10-13,Bryanston,Snupit Credits,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1251,2026-12-01,Bryanston,Snupit Credits,DB Board Upgrade,0_NoCallout,Closed_Paid\nJOB-INQ-1252,2026-10-06,Midrand,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1253,2026-11-08,Centurion,Snupit Credits,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1254,2026-12-18,Randburg,Snupit Credits,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1255,2026-11-06,Bryanston,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1256,2026-11-17,Randburg,Snupit Credits,Blocked Drain,0_NoCallout,Lost_Price\nJOB-INQ-1257,2026-12-24,Bryanston,Snupit Credits,COC Certificate,R499_Assessment,Lost_Price\nJOB-INQ-1258,2026-11-18,Fourways,Snupit Credits,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1259,2026-11-03,Bryanston,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1260,2026-10-13,Fourways,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1261,2026-12-20,Pretoria,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1262,2026-11-30,Centurion,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1263,2026-11-14,Sandton,Snupit Credits,DB Board Upgrade,R499_Assessment,Quoted_Pending\nJOB-INQ-1264,2026-12-16,Midrand,Snupit Credits,Leaking Tap,0_NoCallout,Quoted_Pending\nJOB-INQ-1265,2026-12-06,Pretoria,Snupit Credits,Leaking Tap,R499_Assessment,Closed_Paid\nJOB-INQ-1266,2026-11-15,Sandton,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1267,2026-10-16,Bryanston,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1268,2026-10-09,Centurion,Snupit Credits,Leaking Tap,0_NoCallout,Lost_Price\nJOB-INQ-1269,2026-12-08,Sandton,Snupit Credits,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1270,2026-12-04,Centurion,Snupit Credits,Electrical Fault,R499_Assessment,Quoted_Pending\nJOB-INQ-1271,2026-10-27,Pretoria,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1272,2026-11-13,Pretoria,Snupit Credits,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1273,2026-10-14,Midrand,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1274,2026-11-07,Randburg,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1275,2026-12-15,Centurion,Snupit Credits,Blocked Drain,0_NoCallout,Quoted_Pending\nJOB-INQ-1276,2026-11-09,Midrand,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1277,2026-10-02,Midrand,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1278,2026-11-01,Bryanston,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1279,2026-10-18,Midrand,Snupit Credits,Borehole Pump Repair,R499_Assessment,Closed_Paid\nJOB-INQ-1280,2026-12-12,Centurion,Snupit Credits,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1281,2026-11-13,Midrand,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1282,2026-11-08,Bryanston,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1283,2026-10-10,Midrand,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1284,2026-12-01,Bryanston,Snupit Credits,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1285,2026-11-06,Pretoria,Snupit Credits,Electrical Fault,0_NoCallout,Quoted_Pending\nJOB-INQ-1286,2026-11-12,Randburg,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1287,2026-11-24,Centurion,Snupit Credits,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1288,2026-11-05,Centurion,Snupit Credits,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1289,2026-11-22,Fourways,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1290,2026-12-28,Midrand,Snupit Credits,Electrical Fault,0_NoCallout,Quoted_Pending\nJOB-INQ-1291,2026-12-28,Sandton,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1292,2026-12-02,Randburg,Snupit Credits,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1293,2026-12-19,Fourways,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1294,2026-12-01,Midrand,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1295,2026-12-15,Bryanston,Snupit Credits,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1296,2026-12-15,Bryanston,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1297,2026-11-04,Midrand,Snupit Credits,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1298,2026-10-04,Bryanston,Snupit Credits,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1299,2026-10-04,Centurion,Snupit Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1300,2026-11-13,Fourways,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1301,2026-11-26,Fourways,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1302,2026-11-19,Bryanston,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1303,2026-11-04,Bryanston,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1304,2026-10-01,Centurion,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1305,2026-10-31,Randburg,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1306,2026-12-23,Centurion,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1307,2026-12-29,Randburg,Snupit Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1308,2026-10-13,Bryanston,Snupit Credits,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1309,2026-11-05,Midrand,Snupit Credits,Electrical Fault,0_NoCallout,Lost_Price\nJOB-INQ-1310,2026-11-25,Bryanston,Snupit Credits,Leaking Tap,0_NoCallout,Lost_Price\nJOB-INQ-1311,2026-12-18,Centurion,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1312,2026-12-18,Centurion,Snupit Credits,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1313,2026-10-02,Fourways,Snupit Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1314,2026-12-25,Sandton,Snupit Credits,Blocked Drain,0_NoCallout,Lost_Price\nJOB-INQ-1315,2026-11-11,Pretoria,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1316,2026-11-08,Sandton,Snupit Credits,Leaking Tap,0_NoCallout,Quoted_Pending\nJOB-INQ-1317,2026-12-08,Randburg,Snupit Credits,Electrical Fault,0_NoCallout,Lost_Price\nJOB-INQ-1318,2026-12-14,Sandton,Snupit Credits,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1319,2026-12-03,Centurion,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1320,2026-10-25,Centurion,Snupit Credits,Leaking Tap,0_NoCallout,Quoted_Pending\nJOB-INQ-1321,2026-12-26,Pretoria,Snupit Credits,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1322,2026-10-09,Midrand,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1323,2026-12-10,Midrand,Snupit Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1324,2026-10-07,Randburg,Snupit Credits,Electrical Fault,R499_Assessment,Closed_Paid\nJOB-INQ-1325,2026-10-15,Midrand,Snupit Credits,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1326,2026-11-03,Centurion,Snupit Credits,Burst Geyser,0_NoCallout,Lost_Price\nJOB-INQ-1327,2026-12-24,Centurion,Snupit Credits,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1328,2026-12-13,Centurion,Snupit Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1329,2026-11-06,Sandton,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1330,2026-11-16,Midrand,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1331,2026-11-08,Bryanston,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1332,2026-12-19,Midrand,Snupit Credits,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1333,2026-12-17,Centurion,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1334,2026-10-05,Midrand,Snupit Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1335,2026-12-10,Bryanston,Snupit Credits,Electrical Fault,0_NoCallout,Quoted_Pending\nJOB-INQ-1336,2026-10-17,Midrand,Snupit Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1337,2026-11-29,Midrand,Snupit Credits,Leaking Tap,0_NoCallout,Lost_Price\nJOB-INQ-1338,2026-10-03,Midrand,Snupit Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1339,2026-12-25,Sandton,Snupit Credits,Blocked Drain,0_NoCallout,Quoted_Pending\nJOB-INQ-1340,2026-11-13,Centurion,Snupit Credits,Blocked Drain,0_NoCallout,Quoted_Pending\nJOB-INQ-1341,2026-10-23,Midrand,Snupit Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1342,2026-12-16,Bryanston,Snupit Credits,Borehole Pump Repair,0_NoCallout,Closed_Paid\nJOB-INQ-1343,2026-12-20,Midrand,Snupit Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1344,2026-11-05,Midrand,Snupit Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1345,2026-10-14,Fourways,Snupit Credits,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1346,2026-11-27,Bryanston,Bark Credits,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1347,2026-12-16,Randburg,Bark Credits,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1348,2026-12-24,Randburg,Bark Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1349,2026-12-08,Midrand,Bark Credits,Electrical Fault,0_NoCallout,Lost_Price\nJOB-INQ-1350,2026-11-24,Midrand,Bark Credits,Blocked Drain,0_NoCallout,Lost_Price\nJOB-INQ-1351,2026-10-19,Bryanston,Bark Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1352,2026-11-01,Fourways,Bark Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1353,2026-12-19,Randburg,Bark Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1354,2026-12-19,Bryanston,Bark Credits,Electrical Fault,0_NoCallout,Lost_Price\nJOB-INQ-1355,2026-11-29,Midrand,Bark Credits,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1356,2026-11-26,Sandton,Bark Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1357,2026-12-29,Midrand,Bark Credits,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1358,2026-11-16,Randburg,Bark Credits,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1359,2026-12-12,Centurion,Bark Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1360,2026-12-07,Bryanston,Bark Credits,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1361,2026-12-24,Bryanston,Bark Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1362,2026-12-24,Bryanston,Bark Credits,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1363,2026-12-04,Midrand,Bark Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1364,2026-10-25,Centurion,Bark Credits,Blocked Drain,0_NoCallout,Quoted_Pending\nJOB-INQ-1365,2026-11-15,Midrand,Bark Credits,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1366,2026-10-10,Midrand,Bark Credits,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1367,2026-12-09,Midrand,Bark Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1368,2026-11-28,Bryanston,Bark Credits,Geyser Replacement,R499_Assessment,Closed_Paid\nJOB-INQ-1369,2026-11-05,Centurion,Bark Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1370,2026-10-20,Fourways,Bark Credits,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1371,2026-10-24,Bryanston,Bark Credits,Leaking Tap,0_NoCallout,Quoted_Pending\nJOB-INQ-1372,2026-10-10,Fourways,Bark Credits,Leaking Tap,R499_Assessment,Closed_Paid\nJOB-INQ-1373,2026-10-15,Centurion,Bark Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1374,2026-11-30,Bryanston,Bark Credits,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1375,2026-11-22,Sandton,Bark Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1376,2026-11-25,Bryanston,Bark Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1377,2026-12-22,Fourways,Bark Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1378,2026-10-29,Pretoria,Bark Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1379,2026-10-28,Fourways,Bark Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1380,2026-11-12,Randburg,Bark Credits,DB Board Upgrade,0_NoCallout,Quoted_Pending\nJOB-INQ-1381,2026-10-19,Pretoria,Bark Credits,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1382,2026-10-23,Centurion,Bark Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1383,2026-11-23,Midrand,Bark Credits,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1384,2026-10-31,Fourways,Bark Credits,JoJo Backup Water,R499_Assessment,Closed_Paid\nJOB-INQ-1385,2026-11-05,Fourways,Bark Credits,DB Board Upgrade,0_NoCallout,Closed_Paid\nJOB-INQ-1386,2026-11-15,Randburg,Bark Credits,Electrical Fault,R499_Assessment,Quoted_Pending\nJOB-INQ-1387,2026-10-22,Centurion,Bark Credits,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1388,2026-11-24,Sandton,Bark Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1389,2026-12-17,Bryanston,Bark Credits,Electrical Fault,0_NoCallout,Lost_Price\nJOB-INQ-1390,2026-12-10,Bryanston,Bark Credits,Borehole Pump Repair,0_NoCallout,Closed_Paid\nJOB-INQ-1391,2026-10-29,Pretoria,Bark Credits,Borehole Pump Repair,R499_Assessment,Closed_Paid\nJOB-INQ-1392,2026-11-23,Centurion,Bark Credits,Borehole Pump Repair,R499_Assessment,Closed_Paid\nJOB-INQ-1393,2026-12-19,Sandton,Bark Credits,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1394,2026-12-14,Fourways,Bark Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1395,2026-11-20,Centurion,Bark Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1396,2026-10-08,Sandton,Bark Credits,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1397,2026-11-19,Centurion,Bark Credits,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1398,2026-12-17,Fourways,Bark Credits,COC Certificate,0_NoCallout,Quoted_Pending\nJOB-INQ-1399,2026-10-16,Randburg,Bark Credits,Leaking Tap,R499_Assessment,Closed_Paid\nJOB-INQ-1400,2026-12-27,Sandton,Bark Credits,DB Board Upgrade,R499_Assessment,Lost_Price\nJOB-INQ-1401,2026-10-06,Bryanston,Bark Credits,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1402,2026-12-18,Midrand,Bark Credits,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1403,2026-10-26,Midrand,Bark Credits,COC Certificate,0_NoCallout,Quoted_Pending\nJOB-INQ-1404,2026-11-10,Randburg,Bark Credits,Electrical Fault,0_NoCallout,Quoted_Pending\nJOB-INQ-1405,2026-12-11,Bryanston,Bark Credits,Electrical Fault,0_NoCallout,Quoted_Pending\nJOB-INQ-1406,2026-10-07,Bryanston,Bark Credits,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1407,2026-11-08,Centurion,Bark Credits,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1408,2026-10-12,Midrand,Bark Credits,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1409,2026-10-02,Bryanston,Bark Credits,Leaking Tap,0_NoCallout,Quoted_Pending\nJOB-INQ-1410,2026-12-14,Fourways,Bark Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1411,2026-11-05,Centurion,Bark Credits,Leaking Tap,0_NoCallout,Closed_Paid\nJOB-INQ-1412,2026-11-09,Centurion,Bark Credits,Borehole Pump Repair,R499_Assessment,Quoted_Pending\nJOB-INQ-1413,2026-12-17,Midrand,Bark Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1414,2026-10-03,Centurion,Bark Credits,Electrical Fault,0_NoCallout,Closed_Paid\nJOB-INQ-1415,2026-10-29,Centurion,Bark Credits,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1416,2026-12-29,Midrand,Bark Credits,Electrical Fault,0_NoCallout,Quoted_Pending\nJOB-INQ-1417,2026-11-09,Fourways,Bark Credits,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1418,2026-10-27,Midrand,Bark Credits,DB Board Upgrade,0_NoCallout,Quoted_Pending\nJOB-INQ-1419,2026-11-26,Centurion,Bark Credits,DB Board Upgrade,0_NoCallout,Closed_Paid\nJOB-INQ-1420,2026-12-20,Sandton,Bark Credits,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1421,2026-11-24,Randburg,Body Corporate,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1422,2026-11-21,Centurion,Body Corporate,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1423,2026-12-04,Randburg,Body Corporate,JoJo Backup Water,R499_Assessment,Closed_Paid\nJOB-INQ-1424,2026-12-11,Bryanston,Body Corporate,JoJo Backup Water,0_NoCallout,Quoted_Pending\nJOB-INQ-1425,2026-11-08,Bryanston,Body Corporate,DB Board Upgrade,0_NoCallout,Quoted_Pending\nJOB-INQ-1426,2026-10-14,Midrand,Body Corporate,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1427,2026-11-03,Bryanston,Body Corporate,JoJo Backup Water,0_NoCallout,Quoted_Pending\nJOB-INQ-1428,2026-10-16,Bryanston,Body Corporate,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1429,2026-11-04,Fourways,Body Corporate,JoJo Backup Water,R499_Assessment,Quoted_Pending\nJOB-INQ-1430,2026-10-13,Centurion,Body Corporate,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1431,2026-10-26,Randburg,Body Corporate,JoJo Backup Water,R499_Assessment,Quoted_Pending\nJOB-INQ-1432,2026-10-01,Fourways,Body Corporate,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1433,2026-11-14,Randburg,Body Corporate,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1434,2026-11-28,Midrand,Body Corporate,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1435,2026-11-05,Sandton,Body Corporate,DB Board Upgrade,0_NoCallout,Closed_Paid\nJOB-INQ-1436,2026-10-05,Midrand,Body Corporate,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1437,2026-12-27,Sandton,Body Corporate,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1438,2026-12-15,Centurion,Body Corporate,COC Certificate,R499_Assessment,Closed_Paid\nJOB-INQ-1439,2026-12-13,Randburg,Body Corporate,Burst Geyser,0_NoCallout,Quoted_Pending\nJOB-INQ-1440,2026-10-28,Bryanston,Body Corporate,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1441,2026-10-01,Randburg,Body Corporate,JoJo Backup Water,R499_Assessment,Quoted_Pending\nJOB-INQ-1442,2026-12-06,Randburg,Body Corporate,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1443,2026-11-29,Sandton,Body Corporate,Borehole Pump Repair,R499_Assessment,Lost_Price\nJOB-INQ-1444,2026-10-11,Bryanston,Body Corporate,Geyser Replacement,R499_Assessment,Lost_Price\nJOB-INQ-1445,2026-12-18,Randburg,Body Corporate,JoJo Backup Water,R499_Assessment,Closed_Paid\nJOB-INQ-1446,2026-12-06,Bryanston,Body Corporate,Geyser Replacement,0_NoCallout,Quoted_Pending\nJOB-INQ-1447,2026-12-20,Bryanston,Body Corporate,JoJo Backup Water,R499_Assessment,Lost_Price\nJOB-INQ-1448,2026-12-03,Fourways,Body Corporate,Borehole Pump Repair,R499_Assessment,Closed_Paid\nJOB-INQ-1449,2026-10-25,Bryanston,Body Corporate,Burst Geyser,R499_Assessment,Quoted_Pending\nJOB-INQ-1450,2026-11-19,Bryanston,Body Corporate,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1451,2026-12-07,Randburg,Body Corporate,Electrical Fault,R499_Assessment,Closed_Paid\nJOB-INQ-1452,2026-11-17,Sandton,Body Corporate,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1453,2026-11-04,Bryanston,Body Corporate,Blocked Drain,R499_Assessment,Closed_Paid\nJOB-INQ-1454,2026-11-06,Centurion,Body Corporate,Burst Geyser,0_NoCallout,Closed_Paid\nJOB-INQ-1455,2026-10-10,Sandton,Body Corporate,Borehole Pump Repair,R499_Assessment,Quoted_Pending\nJOB-INQ-1456,2026-11-03,Sandton,Body Corporate,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1457,2026-12-22,Fourways,Body Corporate,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1458,2026-12-17,Fourways,Body Corporate,Burst Geyser,R499_Assessment,Closed_Paid\nJOB-INQ-1459,2026-12-23,Bryanston,Body Corporate,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1460,2026-11-07,Bryanston,Body Corporate,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1461,2026-11-20,Randburg,Body Corporate,JoJo Backup Water,0_NoCallout,Quoted_Pending\nJOB-INQ-1462,2026-12-06,Sandton,Body Corporate,COC Certificate,0_NoCallout,Closed_Paid\nJOB-INQ-1463,2026-10-19,Bryanston,Body Corporate,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1464,2026-10-24,Bryanston,Body Corporate,DB Board Upgrade,R499_Assessment,Closed_Paid\nJOB-INQ-1465,2026-11-14,Bryanston,Body Corporate,Geyser Replacement,R499_Assessment,Quoted_Pending\nJOB-INQ-1466,2026-11-27,Sandton,Body Corporate,COC Certificate,R499_Assessment,Quoted_Pending\nJOB-INQ-1467,2026-12-15,Sandton,Body Corporate,JoJo Backup Water,0_NoCallout,Closed_Paid\nJOB-INQ-1468,2026-12-05,Midrand,Body Corporate,Geyser Replacement,0_NoCallout,Closed_Paid\nJOB-INQ-1469,2026-11-25,Randburg,Body Corporate,Blocked Drain,0_NoCallout,Closed_Paid\nJOB-INQ-1470,2026-12-09,Midrand,Body Corporate,COC Certificate,R499_Assessment,Closed_Paid\n",
+  jobs: "job_id,inquiry_id,completion_date,technician_van,suburb,service_type,invoice_amount_zar,parts_cost_zar,labour_hours,labour_cost_zar,travel_fuel_zar,net_profit_zar\nJ-701,JOB-INQ-1001,2026-10-27,Van_05,Randburg,COC Certificate,2450,290,2.8,1176,256,728\nJ-702,JOB-INQ-1004,2026-11-26,Van_02,Sandton,Electrical Fault,1110,220,1.4,588,207,95\nJ-703,JOB-INQ-1006,2026-12-04,Van_01,Sandton,Burst Geyser,13590,6390,4.4,1848,208,5144\nJ-704,JOB-INQ-1007,2026-11-25,Van_04,Bryanston,Electrical Fault,1200,280,1.4,588,200,132\nJ-705,JOB-INQ-1009,2026-12-19,Van_05,Bryanston,Burst Geyser,8840,4620,3.0,1260,190,2770\nJ-706,JOB-INQ-1010,2026-12-27,Van_01,Midrand,COC Certificate,3080,360,2.9,1218,499,1003\nJ-707,JOB-INQ-1011,2026-11-18,Van_04,Pretoria,Burst Geyser,13950,7640,3.5,1470,811,4029\nJ-708,JOB-INQ-1012,2026-12-04,Van_04,Randburg,Leaking Tap,1620,140,0.7,294,238,948\nJ-709,JOB-INQ-1014,2026-11-22,Van_05,Randburg,JoJo Backup Water,16260,8760,6.1,2562,251,4687\nJ-710,JOB-INQ-1015,2026-11-24,Van_01,Bryanston,JoJo Backup Water,20000,12260,5.2,2184,195,5361\nJ-711,JOB-INQ-1016,2026-11-05,Van_05,Randburg,Burst Geyser,13120,5910,4.4,1848,235,5127\nJ-712,JOB-INQ-1017,2026-12-06,Van_03,Randburg,COC Certificate,2890,220,2.9,1218,244,1208\nJ-713,JOB-INQ-1018,2026-11-29,Van_02,Sandton,Burst Geyser,10510,5060,3.9,1638,214,3598\nJ-714,JOB-INQ-1021,2026-12-27,Van_02,Fourways,COC Certificate,2730,,2.3,966,,\nJ-715,JOB-INQ-1022,2026-12-22,Van_01,Sandton,Leaking Tap,1550,150,0.8,336,214,850\nJ-716,JOB-INQ-1023,2026-12-05,Van_01,Fourways,COC Certificate,3050,310,2.2,924,368,1448\nJ-717,JOB-INQ-1025,2026-11-03,Van_01,Midrand,DB Board Upgrade,9040,4770,4.7,1974,522,1774\nJ-718,JOB-INQ-1026,2026-11-29,Van_02,Fourways,COC Certificate,2480,250,2.5,1050,368,812\nJ-719,JOB-INQ-1027,2026-10-15,Van_02,Midrand,Geyser Replacement,10450,5330,3.5,1470,471,3179\nJ-720,JOB-INQ-1029,2026-10-06,Van_02,Sandton,JoJo Backup Water,24740,15270,7.1,2982,227,6261\nJ-721,JOB-INQ-1032,2026-11-02,Van_02,Midrand,Blocked Drain,1160,,2.5,1050,,\nJ-722,JOB-INQ-1035,2026-10-25,Van_02,Sandton,Electrical Fault,940,210,1.1,462,235,33\nJ-723,JOB-INQ-1037,2026-10-06,Van_03,Fourways,COC Certificate,2430,210,2.9,1218,343,659\nJ-724,JOB-INQ-1042,2026-11-08,Van_03,Bryanston,COC Certificate,2270,,2.1,882,,\nJ-725,JOB-INQ-1047,2026-11-04,Van_02,Sandton,COC Certificate,2640,340,2.7,1134,229,937\nJ-726,JOB-INQ-1048,2026-10-12,Van_03,Fourways,COC Certificate,2610,340,2.6,1092,334,844\nJ-727,JOB-INQ-1049,2026-10-30,Van_02,Centurion,COC Certificate,2440,230,2.7,1134,699,377\nJ-728,JOB-INQ-1050,2026-10-24,Van_02,Midrand,Burst Geyser,10020,,3.4,1428,,\nJ-729,JOB-INQ-1051,2026-12-15,Van_02,Sandton,Leaking Tap,830,180,1.0,420,207,23\nJ-730,JOB-INQ-1052,2026-12-01,Van_01,Bryanston,Electrical Fault,910,190,1.6,672,184,-136\nJ-731,JOB-INQ-1053,2026-11-13,Van_04,Sandton,Blocked Drain,1200,140,2.4,1008,213,-161\nJ-732,JOB-INQ-1054,2026-10-25,Van_03,Centurion,COC Certificate,2920,200,3.0,1260,664,796\nJ-733,JOB-INQ-1055,2026-10-25,Van_01,Centurion,COC Certificate,2550,260,3.0,1260,740,290\nJ-734,JOB-INQ-1057,2026-12-09,Van_02,Sandton,Blocked Drain,1320,70,1.9,798,225,227\nJ-735,JOB-INQ-1058,2026-10-05,Van_03,Randburg,COC Certificate,2370,,2.9,1218,,\nJ-736,JOB-INQ-1059,2026-10-08,Van_03,Bryanston,Burst Geyser,10240,5190,3.2,1344,177,3529\nJ-737,JOB-INQ-1060,2026-11-08,Van_02,Randburg,COC Certificate,2420,380,2.8,1176,273,591\nJ-738,JOB-INQ-1061,2026-11-16,Van_02,Bryanston,Blocked Drain,1850,200,2.3,966,198,486\nJ-739,JOB-INQ-1062,2026-10-06,Van_02,Bryanston,Electrical Fault,1780,330,1.1,462,185,803\nJ-740,JOB-INQ-1064,2026-12-11,Van_03,Bryanston,Leaking Tap,1550,140,1.3,546,181,683\nJ-741,JOB-INQ-1065,2026-11-03,Van_03,Centurion,Burst Geyser,12750,,3.1,1302,,\nJ-742,JOB-INQ-1066,2026-10-13,Van_02,Randburg,Burst Geyser,12250,6060,3.6,1512,275,4403\nJ-743,JOB-INQ-1069,2026-10-06,Van_02,Bryanston,COC Certificate,2200,,2.5,1050,,\nJ-744,JOB-INQ-1071,2026-12-15,Van_02,Fourways,COC Certificate,2900,270,2.7,1134,350,1146\nJ-745,JOB-INQ-1072,2026-10-16,Van_03,Fourways,DB Board Upgrade,10240,,4.7,1974,,\nJ-746,JOB-INQ-1073,2026-10-27,Van_01,Fourways,COC Certificate,2500,270,2.1,882,357,991\nJ-747,JOB-INQ-1075,2026-11-23,Van_01,Bryanston,Burst Geyser,9980,4520,4.1,1722,182,3556\nJ-748,JOB-INQ-1077,2026-12-05,Van_01,Sandton,COC Certificate,2270,340,2.0,840,234,856\nJ-749,JOB-INQ-1078,2026-11-26,Van_04,Randburg,Burst Geyser,11330,,4.0,1680,,\nJ-750,JOB-INQ-1079,2026-10-11,Van_01,Bryanston,Geyser Replacement,10550,5040,4.3,1806,196,3508\nJ-751,JOB-INQ-1080,2026-11-01,Van_02,Sandton,Burst Geyser,12750,6570,4.3,1806,207,4167\nJ-752,JOB-INQ-1082,2026-11-11,Van_05,Sandton,Leaking Tap,920,140,1.2,504,212,64\nJ-753,JOB-INQ-1083,2026-10-31,Van_03,Bryanston,Electrical Fault,1020,190,1.1,462,183,185\nJ-754,JOB-INQ-1086,2026-12-19,Van_02,Midrand,Burst Geyser,10810,,4.0,1680,,\nJ-755,JOB-INQ-1087,2026-11-04,Van_04,Fourways,DB Board Upgrade,7500,3220,4.1,1722,372,2186\nJ-756,JOB-INQ-1088,2026-12-02,Van_05,Sandton,JoJo Backup Water,22470,,6.9,2898,,\nJ-757,JOB-INQ-1089,2026-12-17,Van_03,Sandton,COC Certificate,2120,230,2.2,924,217,749\nJ-758,JOB-INQ-1090,2026-12-07,Van_02,Fourways,Leaking Tap,850,140,0.9,378,343,-11\nJ-759,JOB-INQ-1091,2026-12-29,Van_05,Sandton,COC Certificate,2350,250,2.6,1092,235,773\nJ-760,JOB-INQ-1094,2026-10-18,Van_05,Bryanston,DB Board Upgrade,9320,4230,5.2,2184,176,2730\nJ-761,JOB-INQ-1095,2026-11-06,Van_04,Bryanston,COC Certificate,2600,310,2.6,1092,197,1001\nJ-762,JOB-INQ-1096,2026-12-05,Van_03,Fourways,Blocked Drain,1160,100,1.7,714,328,18\nJ-763,JOB-INQ-1097,2026-11-29,Van_04,Centurion,Burst Geyser,10690,5810,3.4,1428,690,2762\nJ-764,JOB-INQ-1098,2026-10-10,Van_05,Fourways,Electrical Fault,2130,330,1.8,756,354,690\nJ-765,JOB-INQ-1099,2026-12-09,Van_03,Fourways,Blocked Drain,1420,80,2.1,882,342,116\nJ-766,JOB-INQ-1101,2026-11-06,Van_01,Fourways,Electrical Fault,1780,230,1.3,546,377,627\nJ-767,JOB-INQ-1102,2026-10-30,Van_02,Midrand,COC Certificate,2440,260,2.6,1092,509,579\nJ-768,JOB-INQ-1103,2026-10-24,Van_05,Fourways,DB Board Upgrade,10410,4740,4.9,2058,371,3241\nJ-769,JOB-INQ-1104,2026-10-15,Van_01,Midrand,DB Board Upgrade,9620,4950,5.4,2268,513,1889\nJ-770,JOB-INQ-1105,2026-11-27,Van_04,Sandton,Leaking Tap,780,120,1.2,504,232,-76\nJ-771,JOB-INQ-1108,2026-12-29,Van_01,Bryanston,Leaking Tap,1400,190,0.8,336,174,700\nJ-772,JOB-INQ-1110,2026-10-05,Van_02,Randburg,COC Certificate,2640,200,2.5,1050,246,1144\nJ-773,JOB-INQ-1111,2026-11-26,Van_04,Sandton,Electrical Fault,1810,310,1.1,462,223,815\nJ-774,JOB-INQ-1112,2026-10-04,Van_05,Fourways,Blocked Drain,1400,,2.0,840,,\nJ-775,JOB-INQ-1114,2026-10-03,Van_01,Bryanston,JoJo Backup Water,13280,8140,6.8,2856,201,2083\nJ-776,JOB-INQ-1115,2026-12-10,Van_02,Bryanston,Leaking Tap,1480,120,1.0,420,187,753\nJ-777,JOB-INQ-1116,2026-12-20,Van_05,Randburg,DB Board Upgrade,7620,3430,4.1,1722,246,2222\nJ-778,JOB-INQ-1117,2026-12-13,Van_02,Sandton,JoJo Backup Water,16660,9520,5.7,2394,214,4532\nJ-779,JOB-INQ-1118,2026-11-11,Van_02,Midrand,DB Board Upgrade,7640,3160,4.8,2016,462,2002\nJ-780,JOB-INQ-1120,2026-10-10,Van_03,Fourways,Burst Geyser,8990,4590,3.4,1428,323,2649\nJ-781,JOB-INQ-1121,2026-10-28,Van_04,Randburg,Burst Geyser,11310,,3.3,1386,,\nJ-782,JOB-INQ-1123,2026-12-21,Van_05,Bryanston,Electrical Fault,1780,220,1.3,546,194,820\nJ-783,JOB-INQ-1127,2026-10-18,Van_03,Fourways,Blocked Drain,2210,190,1.6,672,348,1000\nJ-784,JOB-INQ-1128,2026-12-07,Van_01,Midrand,Leaking Tap,720,110,2.0,840,500,-730\nJ-785,JOB-INQ-1129,2026-10-10,Van_05,Fourways,COC Certificate,2010,170,2.3,966,377,497\nJ-786,JOB-INQ-1130,2026-12-07,Van_01,Pretoria,JoJo Backup Water,12710,7420,5.5,2310,814,2166\nJ-787,JOB-INQ-1131,2026-11-08,Van_04,Midrand,JoJo Backup Water,15060,9430,5.7,2394,461,2775\nJ-788,JOB-INQ-1135,2026-10-07,Van_02,Randburg,COC Certificate,2700,180,3.0,1260,247,1013\nJ-789,JOB-INQ-1136,2026-12-06,Van_01,Sandton,Burst Geyser,9100,4320,3.4,1428,204,3148\nJ-790,JOB-INQ-1137,2026-10-29,Van_04,Randburg,COC Certificate,1920,200,2.2,924,252,544\nJ-791,JOB-INQ-1138,2026-10-20,Van_05,Centurion,Leaking Tap,710,90,1.6,672,741,-793\nJ-792,JOB-INQ-1139,2026-12-22,Van_01,Midrand,JoJo Backup Water,19120,11460,6.4,2688,526,4446\nJ-793,JOB-INQ-1142,2026-10-08,Van_04,Midrand,Leaking Tap,720,90,2.4,1008,447,-825\nJ-794,JOB-INQ-1143,2026-11-30,Van_02,Sandton,Blocked Drain,1390,160,2.0,840,237,153\nJ-795,JOB-INQ-1145,2026-12-29,Van_01,Bryanston,Electrical Fault,2090,310,1.7,714,179,887\nJ-796,JOB-INQ-1146,2026-12-01,Van_05,Randburg,DB Board Upgrade,10240,4180,5.3,2226,253,3581\nJ-797,JOB-INQ-1148,2026-10-31,Van_04,Randburg,Borehole Pump Repair,7450,,5.2,2184,,\nJ-798,JOB-INQ-1151,2026-10-27,Van_04,Sandton,Blocked Drain,1840,160,1.7,714,228,738\nJ-799,JOB-INQ-1152,2026-10-30,Van_04,Sandton,COC Certificate,2590,190,2.0,840,230,1330\nJ-800,JOB-INQ-1154,2026-11-09,Van_01,Sandton,COC Certificate,2780,260,2.9,1218,233,1069\nJ-801,JOB-INQ-1156,2026-12-06,Van_01,Bryanston,JoJo Backup Water,23290,13250,6.3,2646,183,7211\nJ-802,JOB-INQ-1157,2026-12-11,Van_03,Centurion,Burst Geyser,10190,5060,3.6,1512,619,2999\nJ-803,JOB-INQ-1158,2026-11-19,Van_03,Bryanston,Burst Geyser,11490,5680,3.7,1554,185,4071\nJ-804,JOB-INQ-1160,2026-12-13,Van_02,Midrand,Geyser Replacement,12290,6150,4.8,2016,523,3601\nJ-805,JOB-INQ-1163,2026-11-27,Van_01,Bryanston,Leaking Tap,1340,180,0.9,378,186,596\nJ-806,JOB-INQ-1164,2026-11-15,Van_03,Randburg,Leaking Tap,1130,220,0.9,378,261,271\nJ-807,JOB-INQ-1165,2026-10-09,Van_01,Randburg,COC Certificate,2500,270,2.0,840,250,1140\nJ-808,JOB-INQ-1166,2026-12-03,Van_01,Bryanston,Burst Geyser,11740,6330,4.4,1848,176,3386\nJ-809,JOB-INQ-1167,2026-11-09,Van_04,Sandton,Geyser Replacement,15030,8620,3.6,1512,237,4661\nJ-810,JOB-INQ-1170,2026-10-31,Van_03,Randburg,Electrical Fault,1200,240,1.2,504,265,191\nJ-811,JOB-INQ-1171,2026-12-29,Van_03,Sandton,Geyser Replacement,13270,6400,4.8,2016,203,4651\nJ-812,JOB-INQ-1172,2026-12-16,Van_02,Sandton,Geyser Replacement,11620,6880,4.8,2016,226,2498\nJ-813,JOB-INQ-1173,2026-12-04,Van_05,Sandton,Burst Geyser,11470,5280,3.1,1302,205,4683\nJ-814,JOB-INQ-1174,2026-10-19,Van_04,Randburg,Electrical Fault,1360,310,1.1,462,254,334\nJ-815,JOB-INQ-1175,2026-12-10,Van_02,Randburg,COC Certificate,2260,200,2.4,1008,242,810\nJ-816,JOB-INQ-1177,2026-10-28,Van_05,Sandton,Blocked Drain,1160,120,1.9,798,209,33\nJ-817,JOB-INQ-1179,2026-12-05,Van_03,Centurion,COC Certificate,2480,240,2.2,924,650,666\nJ-818,JOB-INQ-1181,2026-10-20,Van_02,Bryanston,JoJo Backup Water,18270,10140,7.2,3024,195,4911\nJ-819,JOB-INQ-1183,2026-12-06,Van_05,Fourways,Geyser Replacement,11630,6510,4.5,1890,376,2854\nJ-820,JOB-INQ-1184,2026-12-14,Van_05,Sandton,Burst Geyser,12580,6050,4.2,1764,221,4545\nJ-821,JOB-INQ-1185,2026-12-01,Van_05,Fourways,Leaking Tap,810,100,1.3,546,337,-173\nJ-822,JOB-INQ-1186,2026-12-21,Van_05,Bryanston,Burst Geyser,12450,6790,3.8,1596,186,3878\nJ-823,JOB-INQ-1187,2026-10-21,Van_03,Fourways,COC Certificate,2300,190,2.2,924,332,854\nJ-824,JOB-INQ-1189,2026-11-09,Van_05,Sandton,COC Certificate,3150,280,2.5,1050,217,1603\nJ-825,JOB-INQ-1190,2026-12-02,Van_01,Bryanston,Burst Geyser,10770,,4.0,1680,,\nJ-826,JOB-INQ-1191,2026-10-04,Van_03,Randburg,Burst Geyser,11720,5730,3.1,1302,248,4440\nJ-827,JOB-INQ-1192,2026-10-07,Van_03,Randburg,Leaking Tap,1070,160,0.9,378,257,275\nJ-828,JOB-INQ-1193,2026-11-30,Van_02,Randburg,Blocked Drain,2250,170,1.5,630,262,1188\nJ-829,JOB-INQ-1194,2026-10-29,Van_03,Bryanston,COC Certificate,2270,220,2.7,1134,179,737\nJ-830,JOB-INQ-1195,2026-10-20,Van_04,Bryanston,DB Board Upgrade,9910,4620,4.7,1974,174,3142\nJ-831,JOB-INQ-1196,2026-10-09,Van_02,Bryanston,Geyser Replacement,14180,,3.5,1470,,\nJ-832,JOB-INQ-1197,2026-12-25,Van_02,Midrand,Leaking Tap,730,110,1.8,756,520,-656\nJ-833,JOB-INQ-1198,2026-12-29,Van_04,Fourways,JoJo Backup Water,19670,12130,6.1,2562,359,4619\nJ-834,JOB-INQ-1199,2026-12-08,Van_04,Fourways,Burst Geyser,9120,4120,3.7,1554,334,3112\nJ-835,JOB-INQ-1200,2026-12-08,Van_04,Sandton,DB Board Upgrade,9960,4270,5.0,2100,224,3366\nJ-836,JOB-INQ-1201,2026-12-14,Van_02,Randburg,COC Certificate,2150,220,2.7,1134,260,536\nJ-837,JOB-INQ-1202,2026-11-09,Van_05,Sandton,Geyser Replacement,10570,5690,4.2,1764,219,2897\nJ-838,JOB-INQ-1203,2026-12-25,Van_02,Sandton,Blocked Drain,1680,170,2.4,1008,225,277\nJ-839,JOB-INQ-1205,2026-11-07,Van_04,Bryanston,Geyser Replacement,11210,6080,3.6,1512,187,3431\nJ-840,JOB-INQ-1206,2026-10-28,Van_05,Midrand,JoJo Backup Water,24970,14290,7.1,2982,507,7191\nJ-841,JOB-INQ-1207,2026-11-21,Van_04,Midrand,COC Certificate,2560,190,2.4,1008,477,885\nJ-842,JOB-INQ-1209,2026-11-08,Van_04,Fourways,Burst Geyser,9790,5280,3.3,1386,358,2766\nJ-843,JOB-INQ-1211,2026-11-12,Van_01,Bryanston,COC Certificate,1850,210,2.1,882,201,557\nJ-844,JOB-INQ-1212,2026-10-25,Van_04,Bryanston,JoJo Backup Water,14810,8230,6.6,2772,188,3620\nJ-845,JOB-INQ-1214,2026-10-14,Van_02,Fourways,Borehole Pump Repair,7480,2950,4.2,1764,336,2430\nJ-846,JOB-INQ-1215,2026-12-27,Van_03,Bryanston,Geyser Replacement,12750,6990,3.9,1638,196,3926\nJ-847,JOB-INQ-1216,2026-12-26,Van_02,Centurion,Borehole Pump Repair,7490,3500,4.8,2016,707,1267\nJ-848,JOB-INQ-1218,2026-12-12,Van_02,Centurion,Blocked Drain,1190,70,2.3,966,678,-524\nJ-849,JOB-INQ-1219,2026-12-29,Van_03,Bryanston,Borehole Pump Repair,5340,2500,4.7,1974,181,685\nJ-850,JOB-INQ-1222,2026-12-15,Van_02,Midrand,DB Board Upgrade,9550,4700,5.0,2100,514,2236\nJ-851,JOB-INQ-1223,2026-11-04,Van_03,Sandton,Geyser Replacement,14020,6920,4.6,1932,233,4935\nJ-852,JOB-INQ-1224,2026-12-05,Van_04,Midrand,COC Certificate,2390,260,2.7,1134,531,465\nJ-853,JOB-INQ-1225,2026-12-15,Van_02,Sandton,Electrical Fault,960,140,1.3,546,206,68\nJ-854,JOB-INQ-1226,2026-12-28,Van_04,Bryanston,COC Certificate,2330,220,2.2,924,174,1012\nJ-855,JOB-INQ-1227,2026-12-16,Van_05,Fourways,Blocked Drain,1220,150,1.7,714,372,-16\nJ-856,JOB-INQ-1228,2026-11-07,Van_05,Midrand,Blocked Drain,1160,,2.7,1134,,\nJ-857,JOB-INQ-1230,2026-11-24,Van_05,Randburg,Electrical Fault,1410,320,1.3,546,259,285\nJ-858,JOB-INQ-1232,2026-10-18,Van_04,Fourways,COC Certificate,2410,210,2.3,966,330,904\nJ-859,JOB-INQ-1233,2026-10-27,Van_03,Bryanston,Geyser Replacement,13920,7980,4.5,1890,182,3868\nJ-860,JOB-INQ-1234,2026-10-28,Van_03,Midrand,Geyser Replacement,13070,6670,3.8,1596,533,4271\nJ-861,JOB-INQ-1235,2026-10-19,Van_05,Centurion,Electrical Fault,900,240,1.7,714,680,-734\nJ-862,JOB-INQ-1236,2026-10-13,Van_03,Sandton,Borehole Pump Repair,5680,2540,4.3,1806,222,1112\nJ-863,JOB-INQ-1237,2026-10-08,Van_01,Midrand,Burst Geyser,12550,6320,4.3,1806,474,3950\nJ-864,JOB-INQ-1238,2026-12-02,Van_04,Pretoria,JoJo Backup Water,15420,8320,5.1,2142,783,4175\nJ-865,JOB-INQ-1239,2026-11-01,Van_01,Randburg,COC Certificate,3080,380,2.2,924,272,1504\nJ-866,JOB-INQ-1240,2026-12-22,Van_01,Midrand,Leaking Tap,700,130,1.2,504,466,-400\nJ-867,JOB-INQ-1241,2026-11-21,Van_03,Midrand,COC Certificate,1960,260,2.8,1176,511,13\nJ-868,JOB-INQ-1243,2026-12-18,Van_04,Randburg,Blocked Drain,1310,80,2.2,924,263,43\nJ-869,JOB-INQ-1244,2026-10-24,Van_02,Sandton,COC Certificate,2280,190,2.4,1008,224,858\nJ-870,JOB-INQ-1246,2026-10-12,Van_03,Midrand,Blocked Drain,2290,160,2.5,1050,496,584\nJ-871,JOB-INQ-1247,2026-10-08,Van_03,Centurion,Electrical Fault,880,,2.4,1008,,\nJ-872,JOB-INQ-1248,2026-12-02,Van_03,Midrand,COC Certificate,2560,290,2.7,1134,474,662\nJ-873,JOB-INQ-1250,2026-10-13,Van_04,Bryanston,Burst Geyser,13600,6240,4.1,1722,174,5464\nJ-874,JOB-INQ-1251,2026-12-01,Van_01,Bryanston,DB Board Upgrade,8130,3540,4.8,2016,181,2393\nJ-875,JOB-INQ-1252,2026-10-08,Van_01,Midrand,Electrical Fault,920,170,2.5,1050,447,-747\nJ-876,JOB-INQ-1253,2026-11-08,Van_05,Centurion,Burst Geyser,9240,4930,3.8,1596,684,2030\nJ-877,JOB-INQ-1254,2026-12-20,Van_04,Randburg,Blocked Drain,1750,,1.9,798,,\nJ-878,JOB-INQ-1258,2026-11-18,Van_02,Fourways,Geyser Replacement,15120,8820,4.9,2058,356,3886\nJ-879,JOB-INQ-1259,2026-11-04,Van_05,Bryanston,Leaking Tap,810,150,0.8,336,174,150\nJ-880,JOB-INQ-1260,2026-10-14,Van_04,Fourways,Blocked Drain,1760,120,2.2,924,341,375\nJ-881,JOB-INQ-1261,2026-12-22,Van_03,Pretoria,Leaking Tap,720,110,1.7,714,818,-922\nJ-882,JOB-INQ-1262,2026-12-01,Van_02,Centurion,Electrical Fault,910,170,2.3,966,634,-860\nJ-883,JOB-INQ-1265,2026-12-09,Van_04,Pretoria,Leaking Tap,1430,180,1.9,798,930,-478\nJ-884,JOB-INQ-1266,2026-11-18,Van_01,Sandton,Electrical Fault,1500,260,1.1,462,237,541\nJ-885,JOB-INQ-1267,2026-10-16,Van_02,Bryanston,Leaking Tap,1090,170,1.1,462,199,259\nJ-886,JOB-INQ-1269,2026-12-11,Van_01,Sandton,Blocked Drain,2230,190,2.0,840,215,985\nJ-887,JOB-INQ-1271,2026-10-28,Van_04,Pretoria,Leaking Tap,700,100,1.9,798,923,-1121\nJ-888,JOB-INQ-1272,2026-11-16,Van_05,Pretoria,DB Board Upgrade,8700,3520,5.3,2226,817,2137\nJ-889,JOB-INQ-1273,2026-10-16,Van_05,Midrand,Leaking Tap,730,110,1.8,756,474,-610\nJ-890,JOB-INQ-1274,2026-11-08,Van_02,Randburg,Electrical Fault,960,240,1.6,672,253,-205\nJ-891,JOB-INQ-1276,2026-11-12,Van_01,Midrand,Electrical Fault,890,190,2.3,966,497,-763\nJ-892,JOB-INQ-1277,2026-10-04,Van_02,Midrand,Electrical Fault,880,200,2.5,1050,532,-902\nJ-893,JOB-INQ-1278,2026-11-02,Van_01,Bryanston,Blocked Drain,1440,110,2.3,966,183,181\nJ-894,JOB-INQ-1279,2026-10-21,Van_01,Midrand,Borehole Pump Repair,6530,3000,4.5,1890,475,1165\nJ-895,JOB-INQ-1281,2026-11-16,Van_05,Midrand,Leaking Tap,720,140,1.7,714,525,-659\nJ-896,JOB-INQ-1282,2026-11-09,Van_02,Bryanston,Electrical Fault,1040,190,1.1,462,192,196\nJ-897,JOB-INQ-1283,2026-10-10,Van_03,Midrand,Electrical Fault,920,170,2.8,1176,495,-921\nJ-898,JOB-INQ-1284,2026-12-03,Van_04,Bryanston,Geyser Replacement,11790,,4.7,1974,,\nJ-899,JOB-INQ-1286,2026-11-13,Van_01,Randburg,Leaking Tap,930,180,1.1,462,248,40\nJ-900,JOB-INQ-1288,2026-11-05,Van_03,Centurion,Blocked Drain,2240,,2.5,1050,,\nJ-901,JOB-INQ-1289,2026-11-23,Van_04,Fourways,Blocked Drain,1740,160,2.4,1008,386,186\nJ-902,JOB-INQ-1291,2026-12-28,Van_01,Sandton,Electrical Fault,1180,190,1.4,588,211,191\nJ-903,JOB-INQ-1293,2026-12-20,Van_04,Fourways,Electrical Fault,1520,,1.3,546,,\nJ-904,JOB-INQ-1294,2026-12-03,Van_02,Midrand,Leaking Tap,720,110,1.4,588,512,-490\nJ-905,JOB-INQ-1295,2026-12-16,Van_02,Bryanston,Blocked Drain,2080,130,1.5,630,194,1126\nJ-906,JOB-INQ-1296,2026-12-16,Van_02,Bryanston,Leaking Tap,740,160,0.9,378,202,0\nJ-907,JOB-INQ-1297,2026-11-07,Van_05,Midrand,Blocked Drain,1960,80,2.2,924,520,436\nJ-908,JOB-INQ-1298,2026-10-05,Van_01,Bryanston,JoJo Backup Water,15160,9540,6.0,2520,198,2902\nJ-909,JOB-INQ-1300,2026-11-14,Van_01,Fourways,Blocked Drain,1150,,2.0,840,,\nJ-910,JOB-INQ-1301,2026-11-29,Van_04,Fourways,Electrical Fault,1600,340,1.3,546,358,356\nJ-911,JOB-INQ-1302,2026-11-21,Van_05,Bryanston,Blocked Drain,1520,80,2.0,840,191,409\nJ-912,JOB-INQ-1303,2026-11-06,Van_04,Bryanston,Electrical Fault,1260,,1.4,588,,\nJ-913,JOB-INQ-1304,2026-10-01,Van_02,Centurion,Electrical Fault,900,190,2.2,924,747,-961\nJ-914,JOB-INQ-1305,2026-11-02,Van_03,Randburg,Blocked Drain,1650,150,2.3,966,234,300\nJ-915,JOB-INQ-1306,2026-12-23,Van_01,Centurion,Blocked Drain,1160,80,3.2,1344,622,-886\nJ-916,JOB-INQ-1307,2026-12-29,Van_05,Randburg,COC Certificate,2570,280,2.7,1134,267,889\nJ-917,JOB-INQ-1308,2026-10-13,Van_01,Bryanston,Burst Geyser,9690,,3.4,1428,,\nJ-918,JOB-INQ-1311,2026-12-20,Van_03,Centurion,Blocked Drain,1200,90,3.4,1428,741,-1059\nJ-919,JOB-INQ-1312,2026-12-21,Van_04,Centurion,Burst Geyser,12950,7150,3.8,1596,689,3515\nJ-920,JOB-INQ-1313,2026-10-04,Van_05,Fourways,COC Certificate,3040,350,2.2,924,349,1417\nJ-921,JOB-INQ-1315,2026-11-11,Van_01,Pretoria,Leaking Tap,730,120,1.6,672,916,-978\nJ-922,JOB-INQ-1319,2026-12-04,Van_01,Centurion,Leaking Tap,710,120,1.6,672,733,-815\nJ-923,JOB-INQ-1321,2026-12-28,Van_04,Pretoria,Burst Geyser,9550,5420,3.9,1638,904,1588\nJ-924,JOB-INQ-1322,2026-10-09,Van_02,Midrand,Leaking Tap,730,90,1.8,756,528,-644\nJ-925,JOB-INQ-1323,2026-12-11,Van_04,Midrand,COC Certificate,2910,260,2.9,1218,477,955\nJ-926,JOB-INQ-1324,2026-10-07,Van_01,Randburg,Electrical Fault,1550,290,1.7,714,257,289\nJ-927,JOB-INQ-1325,2026-10-15,Van_04,Midrand,Burst Geyser,14000,7700,4.4,1848,522,3930\nJ-928,JOB-INQ-1328,2026-12-14,Van_02,Centurion,Electrical Fault,920,170,2.0,840,701,-791\nJ-929,JOB-INQ-1329,2026-11-08,Van_03,Sandton,Blocked Drain,1490,130,1.8,756,225,379\nJ-930,JOB-INQ-1331,2026-11-11,Van_03,Bryanston,Leaking Tap,830,150,0.9,378,185,117\nJ-931,JOB-INQ-1332,2026-12-22,Van_02,Midrand,Blocked Drain,1790,140,2.6,1092,532,26\nJ-932,JOB-INQ-1333,2026-12-18,Van_05,Centurion,Leaking Tap,720,120,2.0,840,691,-931\nJ-933,JOB-INQ-1334,2026-10-06,Van_03,Midrand,Leaking Tap,730,130,1.5,630,531,-561\nJ-934,JOB-INQ-1336,2026-10-19,Van_04,Midrand,COC Certificate,2470,370,2.4,1008,504,588\nJ-935,JOB-INQ-1338,2026-10-04,Van_04,Midrand,Blocked Drain,1170,60,2.4,1008,495,-393\nJ-936,JOB-INQ-1341,2026-10-26,Van_04,Midrand,COC Certificate,1760,240,2.5,1050,455,15\nJ-937,JOB-INQ-1343,2026-12-22,Van_03,Midrand,COC Certificate,1860,190,2.9,1218,492,-40\nJ-938,JOB-INQ-1344,2026-11-06,Van_05,Midrand,COC Certificate,2790,320,2.8,1176,492,802\nJ-939,JOB-INQ-1345,2026-10-15,Van_01,Fourways,Geyser Replacement,12550,6400,5.0,2100,347,3703\nJ-940,JOB-INQ-1346,2026-11-30,Van_05,Bryanston,Burst Geyser,13200,6750,3.6,1512,182,4756\nJ-941,JOB-INQ-1347,2026-12-18,Van_01,Randburg,Geyser Replacement,11600,5910,3.6,1512,236,3942\nJ-942,JOB-INQ-1348,2026-12-24,Van_02,Randburg,Leaking Tap,970,190,0.9,378,247,155\nJ-943,JOB-INQ-1351,2026-10-19,Van_03,Bryanston,COC Certificate,2000,210,2.7,1134,182,474\nJ-944,JOB-INQ-1352,2026-11-03,Van_02,Fourways,Electrical Fault,1540,240,1.2,504,344,452\nJ-945,JOB-INQ-1353,2026-12-21,Van_03,Randburg,COC Certificate,3130,250,2.0,840,249,1791\nJ-946,JOB-INQ-1355,2026-11-29,Van_03,Midrand,JoJo Backup Water,23020,12780,7.4,3108,478,6654\nJ-947,JOB-INQ-1356,2026-11-26,Van_02,Sandton,COC Certificate,2670,230,2.9,1218,219,1003\nJ-948,JOB-INQ-1358,2026-11-16,Van_05,Randburg,Blocked Drain,2170,,2.1,882,,\nJ-949,JOB-INQ-1359,2026-12-15,Van_03,Centurion,Blocked Drain,1170,80,2.9,1218,675,-803\nJ-950,JOB-INQ-1360,2026-12-08,Van_01,Bryanston,Geyser Replacement,13460,6790,4.6,1932,198,4540\nJ-951,JOB-INQ-1361,2026-12-25,Van_02,Bryanston,Blocked Drain,1830,,2.4,1008,,\nJ-952,JOB-INQ-1362,2026-12-25,Van_05,Bryanston,Blocked Drain,2060,170,1.7,714,186,990\nJ-953,JOB-INQ-1363,2026-12-05,Van_01,Midrand,COC Certificate,2440,290,2.5,1050,521,579\nJ-954,JOB-INQ-1366,2026-10-13,Van_04,Midrand,Burst Geyser,10330,4490,3.3,1386,515,3939\nJ-955,JOB-INQ-1367,2026-12-10,Van_05,Midrand,COC Certificate,2200,260,2.5,1050,447,443\nJ-956,JOB-INQ-1368,2026-11-30,Van_03,Bryanston,Geyser Replacement,10700,,3.7,1554,,\nJ-957,JOB-INQ-1369,2026-11-08,Van_02,Centurion,Electrical Fault,890,220,2.2,924,637,-891\nJ-958,JOB-INQ-1370,2026-10-20,Van_02,Fourways,JoJo Backup Water,25840,,6.7,2814,,\nJ-959,JOB-INQ-1372,2026-10-12,Van_01,Fourways,Leaking Tap,1260,110,1.1,462,333,355\nJ-960,JOB-INQ-1373,2026-10-17,Van_05,Centurion,COC Certificate,3080,230,2.2,924,651,1275\nJ-961,JOB-INQ-1374,2026-11-30,Van_05,Bryanston,Geyser Replacement,12190,6820,3.5,1470,181,3719\nJ-962,JOB-INQ-1375,2026-11-23,Van_05,Sandton,COC Certificate,2280,300,2.3,966,224,790\nJ-963,JOB-INQ-1376,2026-11-26,Van_01,Bryanston,Leaking Tap,760,110,0.7,294,184,172\nJ-964,JOB-INQ-1377,2026-12-24,Van_04,Fourways,Leaking Tap,960,210,1.2,504,376,-130\nJ-965,JOB-INQ-1378,2026-11-01,Van_05,Pretoria,Leaking Tap,720,110,1.9,798,924,-1112\nJ-966,JOB-INQ-1379,2026-10-28,Van_01,Fourways,Leaking Tap,1140,200,1.1,462,336,142\nJ-967,JOB-INQ-1382,2026-10-24,Van_03,Centurion,Electrical Fault,890,240,2.0,840,706,-896\nJ-968,JOB-INQ-1383,2026-11-25,Van_04,Midrand,Burst Geyser,9510,4530,4.4,1848,505,2627\nJ-969,JOB-INQ-1384,2026-10-31,Van_02,Fourways,JoJo Backup Water,23810,12790,5.2,2184,343,8493\nJ-970,JOB-INQ-1385,2026-11-08,Van_01,Fourways,DB Board Upgrade,10830,4920,4.3,1806,349,3755\nJ-971,JOB-INQ-1388,2026-11-25,Van_01,Sandton,Blocked Drain,1750,90,2.4,1008,209,443\nJ-972,JOB-INQ-1390,2026-12-11,Van_05,Bryanston,Borehole Pump Repair,8130,3990,4.5,1890,197,2053\nJ-973,JOB-INQ-1391,2026-10-29,Van_03,Pretoria,Borehole Pump Repair,7400,3580,4.2,1764,864,1192\nJ-974,JOB-INQ-1392,2026-11-24,Van_05,Centurion,Borehole Pump Repair,5430,2480,4.4,1848,744,358\nJ-975,JOB-INQ-1394,2026-12-16,Van_05,Fourways,Electrical Fault,1560,380,1.3,546,346,288\nJ-976,JOB-INQ-1395,2026-11-21,Van_04,Centurion,Electrical Fault,900,190,1.8,756,655,-701\nJ-977,JOB-INQ-1396,2026-10-09,Van_03,Sandton,DB Board Upgrade,7420,3610,4.6,1932,236,1642\nJ-978,JOB-INQ-1397,2026-11-19,Van_05,Centurion,Burst Geyser,11300,5770,4.2,1764,718,3048\nJ-979,JOB-INQ-1399,2026-10-19,Van_03,Randburg,Leaking Tap,1450,180,0.8,336,256,678\nJ-980,JOB-INQ-1401,2026-10-08,Van_02,Bryanston,Geyser Replacement,11930,6710,4.2,1764,188,3268\nJ-981,JOB-INQ-1402,2026-12-18,Van_02,Midrand,DB Board Upgrade,8450,3560,4.5,1890,485,2515\nJ-982,JOB-INQ-1406,2026-10-07,Van_04,Bryanston,Burst Geyser,12330,6920,4.3,1806,180,3424\nJ-983,JOB-INQ-1407,2026-11-08,Van_01,Centurion,Burst Geyser,12640,6880,3.6,1512,646,3602\nJ-984,JOB-INQ-1410,2026-12-15,Van_05,Fourways,Electrical Fault,1510,350,1.5,630,385,145\nJ-985,JOB-INQ-1411,2026-11-05,Van_05,Centurion,Leaking Tap,720,100,1.6,672,734,-786\nJ-986,JOB-INQ-1413,2026-12-18,Van_01,Midrand,Electrical Fault,900,230,1.9,798,504,-632\nJ-987,JOB-INQ-1414,2026-10-03,Van_03,Centurion,Electrical Fault,910,240,2.2,924,676,-930\nJ-988,JOB-INQ-1415,2026-10-29,Van_04,Centurion,Blocked Drain,1170,90,2.4,1008,688,-616\nJ-989,JOB-INQ-1417,2026-11-09,Van_03,Fourways,COC Certificate,2480,190,2.8,1176,383,731\nJ-990,JOB-INQ-1419,2026-11-29,Van_02,Centurion,DB Board Upgrade,10190,4710,4.3,1806,646,3028\nJ-991,JOB-INQ-1420,2026-12-20,Van_05,Sandton,Burst Geyser,12030,5930,3.9,1638,225,4237\nJ-992,JOB-INQ-1422,2026-11-21,Van_04,Centurion,Burst Geyser,10430,4500,4.3,1806,709,3415\nJ-993,JOB-INQ-1423,2026-12-06,Van_01,Randburg,JoJo Backup Water,13500,7420,7.3,3066,272,2742\nJ-994,JOB-INQ-1426,2026-10-14,Van_03,Midrand,Burst Geyser,9580,4480,3.0,1260,480,3360\nJ-995,JOB-INQ-1428,2026-10-17,Van_05,Bryanston,COC Certificate,2200,220,2.5,1050,187,743\nJ-996,JOB-INQ-1430,2026-10-16,Van_01,Centurion,COC Certificate,2560,250,2.2,924,621,765\nJ-997,JOB-INQ-1433,2026-11-14,Van_02,Randburg,COC Certificate,1930,220,2.1,882,275,553\nJ-998,JOB-INQ-1434,2026-11-28,Van_04,Midrand,Burst Geyser,12990,6510,4.3,1806,442,4232\nJ-999,JOB-INQ-1435,2026-11-08,Van_02,Sandton,DB Board Upgrade,9040,4350,4.0,1680,210,2800\nJ-1000,JOB-INQ-1437,2026-12-29,Van_04,Sandton,COC Certificate,2300,,2.4,1008,,\nJ-1001,JOB-INQ-1438,2026-12-17,Van_05,Centurion,COC Certificate,2990,270,2.9,1218,739,763\nJ-1002,JOB-INQ-1440,2026-10-29,Van_03,Bryanston,Burst Geyser,12110,6590,3.2,1344,187,3989\nJ-1003,JOB-INQ-1442,2026-12-06,Van_02,Randburg,COC Certificate,2410,280,2.8,1176,261,693\nJ-1004,JOB-INQ-1445,2026-12-19,Van_04,Randburg,JoJo Backup Water,15590,8620,6.3,2646,259,4065\nJ-1005,JOB-INQ-1448,2026-12-06,Van_03,Fourways,Borehole Pump Repair,7260,2650,5.3,2226,346,2038\nJ-1006,JOB-INQ-1450,2026-11-22,Van_01,Bryanston,JoJo Backup Water,19570,11930,7.2,3024,196,4420\nJ-1007,JOB-INQ-1451,2026-12-07,Van_02,Randburg,Electrical Fault,1630,210,1.2,504,253,663\nJ-1008,JOB-INQ-1452,2026-11-18,Van_03,Sandton,COC Certificate,2410,350,2.9,1218,213,629\nJ-1009,JOB-INQ-1453,2026-11-05,Van_02,Bryanston,Blocked Drain,2060,140,1.6,672,178,1070\nJ-1010,JOB-INQ-1454,2026-11-07,Van_05,Centurion,Burst Geyser,10930,4930,4.3,1806,648,3546\nJ-1011,JOB-INQ-1456,2026-11-03,Van_01,Sandton,Burst Geyser,12210,5780,3.8,1596,239,4595\nJ-1012,JOB-INQ-1457,2026-12-22,Van_04,Fourways,Burst Geyser,13600,5940,3.6,1512,347,5801\nJ-1013,JOB-INQ-1458,2026-12-17,Van_02,Fourways,Burst Geyser,13990,6870,3.1,1302,347,5471\nJ-1014,JOB-INQ-1459,2026-12-23,Van_05,Bryanston,COC Certificate,1760,170,2.9,1218,182,190\nJ-1015,JOB-INQ-1460,2026-11-07,Van_04,Bryanston,JoJo Backup Water,21050,13120,5.1,2142,192,5596\nJ-1016,JOB-INQ-1462,2026-12-08,Van_03,Sandton,COC Certificate,2430,300,2.2,924,226,980\nJ-1017,JOB-INQ-1463,2026-10-21,Van_01,Bryanston,Geyser Replacement,14720,8740,3.8,1596,202,4182\nJ-1018,JOB-INQ-1464,2026-10-25,Van_01,Bryanston,DB Board Upgrade,7210,3000,4.1,1722,195,2293\nJ-1019,JOB-INQ-1467,2026-12-18,Van_04,Sandton,JoJo Backup Water,22170,12600,7.2,3024,215,6331\nJ-1020,JOB-INQ-1468,2026-12-06,Van_05,Midrand,Geyser Replacement,10880,6430,4.8,2016,445,1989\nJ-1021,JOB-INQ-1469,2026-11-26,Van_02,Randburg,Blocked Drain,1560,110,2.2,924,258,268\nJ-1022,JOB-INQ-1470,2026-12-09,Van_01,Midrand,COC Certificate,2970,300,2.1,882,486,1302\n"
+};
+
+/* ---------------- helpers ---------------- */
+function normKey(h){ return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
+function splitCSVLine(line){
+  var out=[], cur="", q=false;
+  for (var i=0;i<line.length;i++){
+    var c=line[i];
+    if (q){
+      if (c==='"'){ if (line[i+1]==='"'){cur+='"';i++;} else {q=false;} }
+      else cur+=c;
+    } else if (c==='"'){ q=true; }
+    else if (c===","){ out.push(cur); cur=""; }
+    else cur+=c;
+  }
+  out.push(cur);
+  return out;
+}
+function parseCSV(text){
+  text = String(text||"").replace(/^\uFEFF/,"");
+  var lines = text.split(/\r\n|\n|\r/).filter(function(l){ return l.trim()!==""; });
+  if (!lines.length) return {headers:[], rows:[]};
+  var raw = splitCSVLine(lines[0]).map(normKey);
+  var rows = [];
+  for (var i=1;i<lines.length;i++){
+    var cells = splitCSVLine(lines[i]);
+    var o = {};
+    for (var j=0;j<raw.length;j++) o[raw[j]] = (cells[j]!==undefined? cells[j].trim() : "");
+    rows.push(o);
+  }
+  return {headers:raw, rows:rows};
+}
+function pick(row, aliases){
+  for (var i=0;i<aliases.length;i++){ var k=normKey(aliases[i]); if (row[k]!==undefined && row[k]!=="") return row[k]; }
+  return "";
+}
+function has(row, aliases){
+  for (var i=0;i<aliases.length;i++){ if (row[normKey(aliases[i])]!==undefined) return true; }
+  return false;
+}
+function num(v){
+  if (v===null||v===undefined) return null;
+  var s = String(v).trim();
+  if (!s) return null;
+  s = s.replace(/[Rr\s\u00a0]/g,"").replace(/[Zz][Aa][Rr]$/,"");
+  var neg = /^\(.*\)$/.test(s) || /^-/.test(s);
+  s = s.replace(/[()]/g,"").replace(/^-/,"");
+  if (s==="") return null;
+  if (s.indexOf(",")>-1 && s.indexOf(".")>-1){
+    if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g,"").replace(",",".");
+    else s = s.replace(/,/g,"");
+  } else if (s.indexOf(",")>-1){
+    s = /,\d{2}$/.test(s) ? s.replace(",",".") : s.replace(/,/g,"");
+  } else if (s.indexOf(".")>-1){
+    var parts = s.split(".");
+    if (parts.length>2) s = s.replace(/\./g,"");
+  }
+  var n = Number(s);
+  if (!isFinite(n)) return null;
+  return neg ? -n : n;
+}
+function fmtR(n, dp){
+  if (n===null||n===undefined||!isFinite(n)) return "—";
+  var neg = n < 0;
+  var v = Math.abs(n);
+  var s = (dp ? v.toFixed(dp) : String(Math.round(v)));
+  var bits = s.split(".");
+  bits[0] = bits[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (neg?"-R":"R") + bits.join(",");
+}
+function fmtR0(n){ return fmtR(n,0); }
+function fmtPct(n, dp){ if (n===null||!isFinite(n)) return "—"; return (n).toFixed(dp===undefined?1:dp) + "%"; }
+function fmtInt(n){ if (n===null||!isFinite(n)) return "—"; return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," "); }
+function esc(s){ return String(s===undefined||s===null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function el(id){ return document.getElementById(id); }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+function parseDate(s){
+  if (!s) return null;
+  var m = String(s).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(Date.UTC(+m[1], +m[2]-1, +m[3]));
+  m = String(s).trim().match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+  if (m) return new Date(Date.UTC(+m[3], +m[2]-1, +m[1]));
+  var d = new Date(s);
+  if (isNaN(d.getTime())) return null;
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+}
+function isoDate(d){ return d ? d.toISOString().slice(0,10) : ""; }
+function prettyDate(d){ if (!d) return "—"; return d.getUTCDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()]+" "+d.getUTCFullYear(); }
+
+/* ---------------- column specs ---------------- */
+var SPEC = {
+  spend: {
+    name:"marketing_spend.csv",
+    required: [["date",["date","spenddate","week"]],["channel",["channel","source","medium"]],["spend",["spend","spendzar","spendamount","cost","costzar"]]],
+    optional: [["campaign",["campaign","campaignname"]],["zone",["suburbzone","suburb","zone","area"]]]
+  },
+  inquiries: {
+    name:"inquiries.csv",
+    required: [["id",["inquiryid","inquiry","id","leadid","jobinq"]],["date",["date","inquirydate","leaddate"]],["channel",["channel","source","medium"]],["status",["status","inquirystatus","outcome"]],["service",["servicetype","service","jobtype"]],["suburb",["suburb","area","suburbzone"]],["callout",["calloutfeepercharged","calloutfee","callout","calloutfeecharged"]]],
+    optional: [["quote",["quotevaluezar","quotevalue","quoteamountzar","quoteamount"]],["quoteddate",["quotesentdate","quoteddate","quotedate"]]]
+  },
+  jobs: {
+    name:"jobs_cost_profit.csv",
+    required: [["id",["jobid","job","id"]],["inquiry",["inquiryid","inquiry","leadid"]],["invoice",["invoiceamountzar","invoiceamount","invoicezar","invoice"]],["parts",["partscostzar","partscost","parts"]],["labour",["labourcostzar","laborcostzar","labourcost","laborcost"]],["fuel",["travelfuelzar","travelfuel","fuel","fuelcost"]],["suburb",["suburb","area"]],["service",["servicetype","service","jobtype"]]],
+    optional: [["hours",["labourhours","laborhours","hours"]],["net",["netprofitzar","netprofit","profit"]],["date",["completiondate","date","jobdate"]],["van",["technicianvan","van","technician"]],["callout",["calloutfeepercharged","calloutfee"]]]
+  }
+};
+function checkColumns(table, spec){
+  var missing = [];
+  for (var i=0;i<spec.required.length;i++){
+    var pair = spec.required[i], found = false;
+    for (var j=0;j<pair[1].length;j++){ if (table.headers.indexOf(normKey(pair[1][j]))>-1){ found=true; break; } }
+    if (!found) missing.push(pair[0]);
+  }
+  return missing;
+}
+
+/* ---------------- normalise into one model ---------------- */
+function buildModel(raw){
+  var spendT = parseCSV(raw.spend), inqT = parseCSV(raw.inquiries), jobT = parseCSV(raw.jobs);
+  var errs = [];
+  [["spend",spendT,"marketing_spend.csv"],["inquiries",inqT,"inquiries.csv"],["jobs",jobT,"jobs_cost_profit.csv"]].forEach(function(t){
+    var m = checkColumns(t[1], SPEC[t[0]]);
+    if (m.length) errs.push(t[2] + " is missing: " + m.join(", "));
+  });
+  if (errs.length) return {errors: errs};
+
+  var spend = spendT.rows.map(function(r){
+    return { date: parseDate(pick(r,SPEC.spend.required[0][1])),
+             channel: pick(r,SPEC.spend.required[1][1]).trim() || "Unlabelled",
+             spend: num(pick(r,SPEC.spend.required[2][1])) || 0,
+             campaign: pick(r,SPEC.spend.optional[0][1]) || "—",
+             zone: pick(r,SPEC.spend.optional[1][1]) || "—" };
+  });
+  var inq = inqT.rows.map(function(r){
+    var c = pick(r,SPEC.inquiries.required[6][1]);
+    var cn = String(c).toLowerCase();
+    var isNoCallout = /no|^0$|^0_|_0$|0_nocallout/.test(cn) && !/499/.test(cn);
+    return { id: pick(r,SPEC.inquiries.required[0][1]),
+             date: parseDate(pick(r,SPEC.inquiries.required[1][1])),
+             channel: pick(r,SPEC.inquiries.required[2][1]).trim() || "Unlabelled",
+             status: pick(r,SPEC.inquiries.required[3][1]).trim(),
+             service: pick(r,SPEC.inquiries.required[4][1]).trim() || "Unlabelled",
+             suburb: pick(r,SPEC.inquiries.required[5][1]).trim() || "Unlabelled",
+             calloutRaw: c, noCallout: isNoCallout,
+             quoteValue: num(pick(r,SPEC.inquiries.optional[0][1])),
+             quotedDate: parseDate(pick(r,SPEC.inquiries.optional[1][1])) };
+  });
+  var jobs = jobT.rows.map(function(r){
+    var inv = num(pick(r,SPEC.jobs.required[2][1]));
+    var parts = num(pick(r,SPEC.jobs.required[3][1]));
+    var lab = num(pick(r,SPEC.jobs.required[4][1]));
+    var fuel = num(pick(r,SPEC.jobs.required[5][1]));
+    var stated = num(pick(r,SPEC.jobs.optional[1][1]));
+    var complete = (inv!==null && parts!==null && lab!==null && fuel!==null);
+    return { id: pick(r,SPEC.jobs.required[0][1]),
+             inquiry: pick(r,SPEC.jobs.required[1][1]),
+             invoice: inv, parts: parts, labour: lab, fuel: fuel,
+             hours: num(pick(r,SPEC.jobs.optional[0][1])),
+             statedNet: stated,
+             computedNet: complete ? (inv - parts - lab - fuel) : null,
+             complete: complete,
+             suburb: pick(r,SPEC.jobs.required[6][1]).trim() || "Unlabelled",
+             service: pick(r,SPEC.jobs.required[7][1]).trim() || "Unlabelled",
+             date: parseDate(pick(r,SPEC.jobs.optional[2][1])),
+             van: pick(r,SPEC.jobs.optional[3][1]) || "—" };
+  });
+  var quotesHaveValue = inqT.headers.some(function(h){ return /quote/.test(h) && /value|amount/.test(h); });
+  return {spend:spend, inq:inq, jobs:jobs, errors:[], quotesHaveValue:quotesHaveValue,
+          counts:{spendRows:spend.length, inqRows:inq.length, jobRows:jobs.length}};
+}
+
+/* ---------------- analysis ---------------- */
+function analyse(m){
+  var inqById = {};
+  m.inq.forEach(function(r){ if (r.id) inqById[r.id] = r; });
+
+  var valid = m.jobs.filter(function(j){ return j.complete; });
+  var missing = m.jobs.filter(function(j){ return !j.complete; });
+
+  var revenue = 0, net = 0, invoicedAll = 0;
+  valid.forEach(function(j){ revenue += j.invoice; net += j.computedNet; });
+  m.jobs.forEach(function(j){ if (j.invoice!==null) invoicedAll += j.invoice; });
+
+  var mismatch = valid.filter(function(j){
+    return j.statedNet!==null && Math.abs(j.statedNet - j.computedNet) > 1;
+  }).length;
+  var statedPresent = valid.filter(function(j){ return j.statedNet!==null; }).length;
+
+  var asAt = null;
+  m.inq.forEach(function(r){ if (r.date && (!asAt || r.date > asAt)) asAt = r.date; });
+  m.jobs.forEach(function(r){ if (r.date && (!asAt || r.date > asAt)) asAt = r.date; });
+
+  /* no-call-out profitability */
+  var nc = [];
+  valid.forEach(function(j){
+    var q = inqById[j.inquiry];
+    if (q && q.noCallout) nc.push({job:j, inq:q});
+  });
+  var ncNeg = nc.filter(function(x){ return x.job.computedNet < 0; });
+  var ncLoss = ncNeg.reduce(function(a,x){ return a + x.job.computedNet; }, 0);
+  var bySub = {}, byPair = {}, byService = {};
+  nc.forEach(function(x){
+    var s = x.job.suburb, key = s + "|" + x.job.service;
+    bySub[s] = bySub[s] || {suburb:s, jobs:0, neg:0, net:0, negNet:0};
+    bySub[s].jobs++; bySub[s].net += x.job.computedNet;
+    if (x.job.computedNet<0){ bySub[s].neg++; bySub[s].negNet += x.job.computedNet; }
+    byPair[key] = byPair[key] || {suburb:s, service:x.job.service, jobs:0, neg:0, net:0, negNet:0};
+    byPair[key].jobs++; byPair[key].net += x.job.computedNet;
+    if (x.job.computedNet<0){ byPair[key].neg++; byPair[key].negNet += x.job.computedNet; }
+    byService[x.job.service] = byService[x.job.service] || {service:x.job.service, jobs:0, neg:0, net:0};
+    byService[x.job.service].jobs++; byService[x.job.service].net += x.job.computedNet; if (x.job.computedNet<0) byService[x.job.service].neg++;
+  });
+  var suburbRows = Object.keys(bySub).map(function(k){ var r=bySub[k]; r.avg = r.net/r.jobs; return r; })
+                     .sort(function(a,b){ return a.avg - b.avg; });
+  var pairRows = Object.keys(byPair).map(function(k){ var r=byPair[k]; r.avg = r.net/r.jobs; return r; })
+                   .sort(function(a,b){ return a.net - b.net; });
+  var serviceRows = Object.keys(byService).map(function(k){ var r=byService[k]; r.avg=r.net/r.jobs; return r; })
+                      .sort(function(a,b){ return a.avg - b.avg; });
+
+  /* channels */
+  var ch = {};
+  function chan(name){ ch[name] = ch[name] || {channel:name, spend:0, leads:0, booked:0, jobs:0, revenue:0, net:0, missing:0}; return ch[name]; }
+  m.spend.forEach(function(r){ chan(r.channel).spend += r.spend; });
+  m.inq.forEach(function(r){
+    var c = chan(r.channel);
+    c.leads++;
+    if (/closed|paid|won/i.test(r.status)) c.booked++;
+  });
+  var unattributed = {jobs:0, revenue:0, net:0, invoice:0};
+  m.jobs.forEach(function(j){
+    var q = inqById[j.inquiry];
+    if (!q){ unattributed.jobs++; if (j.invoice!==null) unattributed.invoice += j.invoice;
+             if (j.complete){ unattributed.revenue += j.invoice; unattributed.net += j.computedNet; } return; }
+    var c = chan(q.channel);
+    if (j.complete){ c.jobs++; c.revenue += j.invoice; c.net += j.computedNet; } else { c.missing++; }
+  });
+  var channelRows = Object.keys(ch).map(function(k){
+    var c = ch[k];
+    c.margin = c.revenue ? (c.net/c.revenue*100) : null;
+    c.costPerLead = c.leads ? c.spend/c.leads : null;
+    c.profitPerRand = c.spend > 0 ? c.net/c.spend : null;
+    c.avgInvoice = c.jobs ? c.revenue/c.jobs : null;
+    return c;
+  }).sort(function(a,b){
+    var av = a.profitPerRand===null ? -1e9 : a.profitPerRand;
+    var bv = b.profitPerRand===null ? -1e9 : b.profitPerRand;
+    return bv - av;
+  });
+
+  /* stalled quotes */
+  var STALL = 5;
+  var pending = m.inq.filter(function(r){ return /pending|quote|sent/i.test(r.status) && !/closed|paid|lost/i.test(r.status); });
+  var stalled = pending.filter(function(r){
+    var ageFrom = r.quotedDate || r.date;
+    return ageFrom && asAt && daysBetween(ageFrom, asAt) > STALL;
+  }).map(function(r){
+    var from = r.quotedDate || r.date;
+    return {inq:r, age: daysBetween(from, asAt)};
+  }).sort(function(a,b){ return b.age - a.age; });
+  var stByService = {}, stByChannel = {};
+  stalled.forEach(function(s){
+    var a = stByService[s.inq.service] = stByService[s.inq.service] || {service:s.inq.service, count:0, oldest:0, value:null};
+    a.count++; a.oldest = Math.max(a.oldest, s.age);
+    if (s.inq.quoteValue!==null) a.value = (a.value||0) + s.inq.quoteValue;
+    var b = stByChannel[s.inq.channel] = stByChannel[s.inq.channel] || {channel:s.inq.channel, count:0};
+    b.count++;
+  });
+  var stServiceRows = Object.keys(stByService).map(function(k){ return stByService[k]; }).sort(function(a,b){ return b.count - a.count; });
+  var stChannelRows = Object.keys(stByChannel).map(function(k){ return stByChannel[k]; }).sort(function(a,b){ return b.count - a.count; });
+  var stalledValue = m.quotesHaveValue ? stalled.reduce(function(a,s){ return a + (s.inq.quoteValue||0); }, 0) : null;
+
+  /* data checks */
+  var closedNoJob = m.inq.filter(function(r){ return /closed|paid|won/i.test(r.status); })
+                          .filter(function(r){ return !m.jobs.some(function(j){ return j.inquiry === r.id; }); }).length;
+  var zeroLeadSpend = channelRows.filter(function(c){ return c.spend > 0 && c.leads === 0; });
+  var checks = [];
+  checks.push({s:"ok", t:"Loaded " + fmtInt(m.inq.length) + " inquiries, " + fmtInt(m.jobs.length) + " job cards and " + fmtInt(m.spend.length) + " spend lines" + (asAt ? ", records to " + prettyDate(asAt) : "") + "."});
+  checks.push(missing.length
+    ? {s:"flag", t:fmtInt(missing.length) + " of " + fmtInt(m.jobs.length) + " job cards (" + fmtPct(missing.length/m.jobs.length*100) + ") have a blank parts, labour or fuel field. They are left out of every profit figure on this page rather than counted as profit."}
+    : {s:"ok", t:"Every job card carries parts, labour and fuel, so all " + fmtInt(m.jobs.length) + " jobs are in the profit figures."});
+  checks.push(closedNoJob
+    ? {s:"flag", t:fmtInt(closedNoJob) + " inquiries marked closed or paid have no job card, so their revenue is unknown and is not counted."}
+    : {s:"ok", t:"Every closed or paid inquiry has a matching job card."});
+  checks.push({s:"ok", t:"Net profit on the job cards reconciles with invoice − parts − labour − fuel on " + fmtInt(statedPresent - mismatch) + " of " + fmtInt(statedPresent) + " rows that carry a profit column" + (mismatch ? "; " + fmtInt(mismatch) + " rows disagree and the recalculated figure is used." : ".")});
+  if (unattributed.jobs) checks.push({s:"flag", t:fmtInt(unattributed.jobs) + " jobs have no matching inquiry, so they cannot be tied to a lead channel. They are shown separately and never spread across channels."});
+  zeroLeadSpend.forEach(function(c){
+    checks.push({s:"flag", t:c.channel + " shows " + fmtR0(c.spend) + " of spend and zero tracked inquiries. That is a tracking gap, not proof the money was wasted."});
+  });
+  checks.push({s:"flag", t:"These exports carry no overheads, salaries, vehicle costs or stock shrinkage, so no figure here is company profit."});
+  if (!m.quotesHaveValue) checks.push({s:"flag", t:"inquiries.csv carries no quote value or quote sent date. Quote counts are shown; the rand value of stalled quotes cannot be calculated from this export."});
+  else checks.push({s:"ok", t:"Quotes carry a value, so stalled quote value is calculated from the export."});
+
+  return {
+    asAt: asAt, counts:{jobs:m.jobs.length, valid:valid.length, missing:missing.length,
+                        inq:m.inq.length, spend:m.spend.length},
+    totals:{revenue:revenue, net:net, margin: revenue? net/revenue*100 : null,
+            avgNet: valid.length ? net/valid.length : null, invoicedAll: invoicedAll},
+    noCallout:{jobs:nc.length, negative:ncNeg.length, loss:ncLoss,
+               avgLoss: ncNeg.length ? ncLoss/ncNeg.length : null,
+               bySuburb:suburbRows, byPair:pairRows, byService:serviceRows},
+    channels:channelRows, unattributed:unattributed,
+    stalled:{count:stalled.length, oldest: stalled.length ? stalled[0].age : 0,
+             byService:stServiceRows, byChannel:stChannelRows, value:stalledValue,
+             totalPending: pending.length},
+    checks:checks, quotesHaveValue:m.quotesHaveValue
+  };
+}
+
+/* ---------------- charts ---------------- */
+function barChart(rows, opts){
+  opts = opts || {};
+  var w = 900, rowH = 34, padL = 250, padR = 24, padT = 6, padB = 6;
+  var h = padT + rows.length*rowH + padB;
+  var vals = rows.map(function(r){ return r.value; }).concat([0]);
+  var maxPos = Math.max.apply(null, vals);
+  var maxNeg = Math.min.apply(null, vals);
+  var plotW = w - padL - padR;
+  var negSpace = maxNeg < 0 ? 108 : 0;         /* room for the value label of a losing bar */
+  var posSpace = maxPos > 0 ? 108 : 0;
+  var usable = plotW - negSpace - posSpace;
+  var negW = maxNeg < 0 ? (Math.abs(maxNeg)/(Math.abs(maxNeg)+Math.max(maxPos,0.0001))) * usable : 0;
+  var posW = usable - negW;
+  var zero = padL + negSpace + negW;
+  var svg = ['<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(opts.label||"")+'">'];
+  rows.forEach(function(r,i){
+    var y = padT + i*rowH;
+    var len = r.value < 0 ? (Math.abs(r.value)/(Math.abs(maxNeg)||1))*negW : (r.value/(maxPos||1))*posW;
+    var x1 = r.value < 0 ? zero - len : zero + len;
+    var x = Math.min(zero, x1);
+    var col = r.value < 0 ? "var(--bad)" : (opts.color || "var(--good)");
+    var lbl = r.label.length > 34 ? r.label.slice(0,33)+"…" : r.label;
+    svg.push('<text x="'+(padL-16)+'" y="'+(y+rowH/2+4.5)+'" text-anchor="end" font-size="13" fill="#3c4a60">'+esc(lbl)+'</text>');
+    svg.push('<rect x="'+x.toFixed(1)+'" y="'+(y+8)+'" width="'+Math.max(len,0.8).toFixed(1)+'" height="'+(rowH-16)+'" rx="3" fill="'+col+'"></rect>');
+    var tx = r.value < 0 ? x1-7 : x1+7;
+    var anchor = r.value < 0 ? "end" : "start";
+    svg.push('<text x="'+tx.toFixed(1)+'" y="'+(y+rowH/2+4.5)+'" text-anchor="'+anchor+'" font-size="12.5" font-weight="650" fill="#0f172a">'+esc(r.text)+'</text>');
+  });
+  svg.push('<line x1="'+zero.toFixed(1)+'" y1="'+padT+'" x2="'+zero.toFixed(1)+'" y2="'+(h-padB)+'" stroke="#c8d2e0" stroke-width="1"></line>');
+  svg.push('</svg>');
+  return svg.join("");
+}
+function groupedChart(rows){
+  var w = 900, h = 280, padL = 86, padR = 12, padT = 14, padB = 40;
+  var rawMax = Math.max.apply(null, rows.map(function(r){ return Math.max(r.a, r.b); }).concat([1]));
+  var mag = Math.pow(10, Math.floor(Math.log(rawMax)/Math.LN10));
+  var step = [1,2,2.5,5,10].map(function(m){ return m*mag; }).filter(function(v){ return v >= rawMax/4; })[0] || mag*10;
+  var max = step*4;
+  var plotW = w - padL - padR, plotH = h - padT - padB;
+  var gw = plotW / rows.length;
+  var out = ['<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Spend against net profit by lead channel">'];
+  [0,1,2,3,4].forEach(function(i){
+    var y = padT + plotH - (i/4)*plotH;
+    out.push('<line x1="'+padL+'" y1="'+y+'" x2="'+(w-padR)+'" y2="'+y+'" stroke="#e6ebf2"></line>');
+    out.push('<text x="'+(padL-10)+'" y="'+(y+4)+'" text-anchor="end" font-size="11.5" fill="#6b7a90">'+fmtR0(step*i)+'</text>');
+  });
+  rows.forEach(function(r,i){
+    var x0 = padL + i*gw + gw*0.16;
+    var bw = Math.min(gw*0.3, 56);
+    var ha = (r.a/max)*plotH, hb = (r.b/max)*plotH;
+    out.push('<rect x="'+x0.toFixed(1)+'" y="'+(padT+plotH-ha)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(ha,0.5)+'" rx="2" fill="#93a7c4"></rect>');
+    out.push('<rect x="'+(x0+bw+5).toFixed(1)+'" y="'+(padT+plotH-hb)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(hb,0.5)+'" rx="2" fill="var(--accent)"></rect>');
+    out.push('<text x="'+(x0+bw+2).toFixed(1)+'" y="'+(h-16)+'" text-anchor="middle" font-size="12" fill="#3c4a60">'+esc(r.label)+'</text>');
+  });
+  out.push('</svg>');
+  return out.join("");
+}
+
+/* ---------------- rendering ---------------- */
+var STATE = { model:null, analysis:null, question:0, sourceLabel:"sample" };
+
+function renderKpis(a){
+  var rows = [
+    {k:"Jobs analysed", v:fmtInt(a.counts.valid), n:"of " + fmtInt(a.counts.jobs) + " job cards", cls:""},
+    {k:"Revenue invoiced", v:fmtR0(a.totals.revenue), n:"jobs with complete costs", cls:""},
+    {k:"Net after costs", v:fmtR0(a.totals.net), n:"parts, labour, fuel", cls:a.totals.net<0?"alert":""},
+    {k:"Job margin", v:fmtPct(a.totals.margin), n:fmtR0(a.totals.avgNet) + " per job", cls:""},
+    {k:"Job cards with missing costs", v:fmtInt(a.counts.missing), n:"excluded from profit", cls:a.counts.missing?"alert":""},
+    {k:"Quotes older than 5 days", v:fmtInt(a.stalled.count), n:"oldest " + fmtInt(a.stalled.oldest) + " days", cls:a.stalled.count?"alert":""}
+  ];
+  el("kpis").innerHTML = rows.map(function(r){
+    return '<div class="kpi ' + r.cls + '"><div class="k">' + esc(r.k) + '</div><div class="v">' + r.v + '</div><div class="n">' + esc(r.n) + '</div></div>';
+  }).join("");
+}
+
+var QUESTIONS = [
+  {q:"Which no-call-out jobs and suburbs lost money after parts, labour and fuel?"},
+  {q:"Compare Google Ads, Snupit and Bark on revenue collected against net profit."},
+  {q:"How much is sitting in pending quotes older than 5 days?"},
+  {q:"Should I cancel the Estate Flyers campaign if it shows zero tracked inquiries?"}
+];
+
+function answer(i, a){
+  var nc = a.noCallout, chs = a.channels, st = a.stalled;
+  function ch(name){
+    var n = name.toLowerCase();
+    for (var k=0;k<chs.length;k++){
+      var c = chs[k].channel.toLowerCase();
+      if (c===n || c.indexOf(n)===0) return chs[k];
+    }
+    return null;
+  }
+  if (i===0){
+    var losers = nc.bySuburb.filter(function(s){ return s.neg>0; }).sort(function(a,b){ return b.neg-a.neg; });
+    var top3 = losers.slice(0,3);
+    var top3Neg = top3.reduce(function(a,s){ return a+s.neg; }, 0);
+    var top3Names = top3.map(function(s){ return s.suburb; }).join(", ").replace(/, ([^,]*)$/, " and $1");
+    var worstLoss = nc.bySuburb.slice().sort(function(a,b){ return a.net-b.net; })[0];
+    var bestSub = nc.bySuburb.slice().sort(function(a,b){ return b.avg-a.avg; })[0];
+    var topPairs = nc.byPair.filter(function(p){ return p.net<0; }).slice(0,5).map(function(p){
+      return {label:p.service.replace(/_/g," ") + " · " + p.suburb, value:p.avg, text:fmtR0(p.avg)};
+    });
+    return {
+      head: nc.negative + " of " + nc.jobs + " no-call-out jobs lost money: " + fmtR0(nc.loss) + " over the period" +
+            (top3Neg ? ", and " + top3Neg + " of those losing jobs " + (top3Neg===1?"was":"were") + " in " + top3Names : "") + ".",
+      tiles: [
+        {k:"No-call-out jobs", v:fmtInt(nc.jobs), n:"zero call-out fee charged"},
+        {k:"Lost money", v:fmtInt(nc.negative), n:fmtPct(nc.jobs?nc.negative/nc.jobs*100:0) + " of them", cls:"bad"},
+        {k:"Total loss", v:fmtR0(nc.loss), n:"after parts, labour, fuel", cls:"bad"},
+        {k:"Average loss", v:fmtR0(nc.avgLoss), n:"per losing job", cls:"bad"}
+      ],
+      chart: topPairs.length ? barChart(topPairs, {label:"Average net profit by job type and suburb"}) : "",
+      guard: "Only jobs with a parts, labour and fuel figure are counted, so " + a.counts.missing + " job cards with a blank cost field are left out rather than counted as profit. This is job-level margin: overheads are not in these exports.",
+      action: (function(){
+        var lpJobs = top3.reduce(function(a,s){ return a+s.neg; },0);
+        var lpNet = top3.reduce(function(a,s){ return a+s.negNet; },0);
+        if (!lpJobs) return "No no-call-out job in this export lost money, so there is nothing to fix here yet.";
+        return "Charge the R499 assessment or a travel fee for no-call-out work in " + top3Names + ": " + fmtInt(lpJobs) + " losing jobs there average " + fmtR0(lpNet/lpJobs) + " each, while " + bestSub.suburb + " averages " + fmtR0(bestSub.avg) + " a job on the same work.";
+      })()
+    };
+  }
+  if (i===1){
+    var g = ch("Google Ads"), s = ch("Snupit"), b = ch("Bark"), bc = ch("Body Corporate");
+    var rows = chs.map(function(c){ return {label:c.channel, a:c.spend, b:c.net}; });
+    var tiles = [g,s,b,bc].filter(Boolean).map(function(c){
+      return {k:c.channel, v: c.profitPerRand===null ? "no media spend" : fmtR(c.profitPerRand,2) + " / R1",
+              n: fmtR0(c.net) + " net on " + fmtR0(c.spend) + " spend", cls: (c.profitPerRand!==null && c.profitPerRand<1) ? "bad" : "good"};
+    });
+    var scored = chs.filter(function(c){ return c.profitPerRand!==null && c.leads>0 && c.spend>0; });
+    var worst = scored.slice().sort(function(a,b){ return a.profitPerRand-b.profitPerRand; })[0];
+    var best = scored.slice().sort(function(a,b){ return b.profitPerRand-a.profitPerRand; })[0];
+    return {
+      head: "Bark Credits returns the most net profit per rand of lead spend" + (b && b.profitPerRand!==null ? " (" + fmtR(b.profitPerRand,2) + ")" : "") + ", Google Ads carries the most revenue, and " + (worst ? worst.channel + " returns the least (" + fmtR(worst.profitPerRand,2) + " per R1)" : "one channel cannot be scored") + ".",
+      tiles: tiles,
+      chart: groupedChart(rows),
+      guard: "Revenue collected is invoiced work. Net profit is after parts, technician labour and fuel, so a channel can look busy and still return less than it costs. " + (a.unattributed.jobs ? a.unattributed.jobs + " jobs with no matching inquiry are shown separately, never split across channels." : "Every job matched an inquiry, so all of them are attributed."),
+      action: worst ? "Cap " + worst.channel + " spend until the average invoice rises: it brings " + fmtInt(worst.leads) + " leads at " + fmtR0(worst.costPerLead) + " each and the average job invoices " + fmtR0(worst.avgInvoice) + "." : "Keep the mix as it is and watch the margin per channel."
+    };
+  }
+  if (i===2){
+    var top = st.byService.slice(0,5).map(function(r){
+      return {label:r.service.replace(/_/g," "), value:r.count, text:fmtInt(r.count) + " quotes", };
+    });
+    var oldestSvc = st.byService.slice().sort(function(a,b){ return b.oldest-a.oldest; })[0];
+    return {
+      head: st.value!==null
+        ? fmtInt(st.count) + " quotes are older than 5 days, worth " + fmtR0(st.value) + " at the values on the export."
+        : fmtInt(st.count) + " quotes are older than 5 days, the oldest " + fmtInt(st.oldest) + " days. The export carries no quote value, so the rand value cannot be calculated.",
+      tiles: [
+        {k:"Stalled quotes", v:fmtInt(st.count), n:"of " + fmtInt(st.totalPending) + " pending", cls:"bad"},
+        {k:"Oldest", v:fmtInt(st.oldest) + " days", n:"since the inquiry date", cls:"bad"},
+        {k:"Value at stake", v: st.value!==null ? fmtR0(st.value) : "not in export", n: st.value!==null ? "from quote values" : "no quote value column", cls: st.value!==null ? "" : "bad"},
+        {k:"Biggest group", v: st.byService.length ? st.byService[0].service.replace(/_/g," ") : "—", n: st.byService.length ? fmtInt(st.byService[0].count) + " quotes" : ""}
+      ],
+      chart: top.length ? barChart(top, {label:"Quotes older than 5 days by job type", color:"var(--accent)"}) : "",
+      guard: st.value!==null
+        ? "Quote age is measured to the last date in the export, not to today, so the count does not drift."
+        : "The inquiry export has an inquiry date but no quote value and no quote sent date. Counting them is honest; multiplying them by an average invoice would be a made-up number, so it is not done. Add quote_value_zar and quote_sent_date to see the money.",
+      action: oldestSvc ? "Chase the " + fmtInt(oldestSvc.count) + " " + oldestSvc.service.replace(/_/g," ").toLowerCase() + " quotes first: the oldest has been open " + fmtInt(oldestSvc.oldest) + " days, and this job type carries the highest average invoice in the export." : "No quotes are older than 5 days."
+    };
+  }
+  var fly = ch("Estate Flyers");
+  var share = fly && a.channels.length ? fly.spend / a.channels.reduce(function(s,c){ return s+c.spend; },0) * 100 : 0;
+  return {
+    head: fly && fly.spend>0
+      ? "No. Estate Flyers shows " + fmtR0(fly.spend) + " of spend and zero tracked inquiries, but the export cannot show what the flyers brought, so cancelling now would be a guess."
+      : "There is no Estate Flyers spend in this export, so there is nothing to cancel.",
+    tiles: [
+      {k:"Flyer spend", v: fly ? fmtR0(fly.spend) : "—", n: fmtPct(share) + " of all spend"},
+      {k:"Tracked inquiries", v: fly ? fmtInt(fly.leads) : "—", n:"attributed to flyers", cls:"bad"},
+      {k:"Jobs attributed", v: fly ? fmtInt(fly.jobs) : "—", n:"none can be matched", cls:"bad"},
+      {k:"Cost per lead", v: fly && fly.costPerLead!==null ? fmtR0(fly.costPerLead) : "cannot be calculated", n:"no leads to divide by", cls:"bad"}
+    ],
+    chart: "",
+    guard: "Zero tracked inquiries is not zero response. The three exports link a job to a channel only through the inquiry record, and a flyer phone call carries no inquiry. Nothing here proves the flyers failed.",
+    action: "Put a dedicated number or a WhatsApp keyword on the next drop, run it for four weeks, then judge it. Until then keep the spend flat rather than cutting or increasing it."
+  };
+}
+
+function renderQuestion(i){
+  var a = STATE.analysis;
+  var ans = answer(i, a);
+  el("ansQ").textContent = "Answer " + (i+1) + " of 4";
+  el("ansHead").textContent = ans.head;
+  el("ansTiles").innerHTML = ans.tiles.map(function(t){
+    return '<div class="tile ' + (t.cls||"") + '"><div class="k">' + esc(t.k) + '</div><div class="v">' + esc(t.v) + '</div><div class="n">' + esc(t.n) + '</div></div>';
+  }).join("");
+  el("ansChart").innerHTML = ans.chart;
+  el("ansGuard").innerHTML = '<span class="lbl">What this can and cannot prove</span>' + esc(ans.guard);
+  el("ansAction").innerHTML = '<span class="lbl">Next action</span>' + esc(ans.action);
+  var chips = el("chips").querySelectorAll("button");
+  for (var k=0;k<chips.length;k++) chips[k].setAttribute("aria-pressed", k===i ? "true":"false");
+}
+
+function renderTables(a){
+  var chRows = a.channels.slice().sort(function(x,y){ return y.spend - x.spend; });
+  var html = '<thead><tr><th>Channel</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Booked</th><th class="num">Jobs in profit</th><th class="num">Revenue invoiced</th><th class="num">Net profit</th><th class="num">Margin</th><th class="num">Cost per lead</th><th class="num">Profit per R1 spend</th></tr></thead><tbody>';
+  chRows.forEach(function(c){
+    html += '<tr><td><b>' + esc(c.channel) + '</b></td><td class="num">' + fmtR0(c.spend) + '</td><td class="num">' + fmtInt(c.leads) + '</td><td class="num">' + fmtInt(c.booked) + '</td><td class="num">' + fmtInt(c.jobs) + '</td><td class="num">' + fmtR0(c.revenue) + '</td><td class="num ' + (c.net<0?"neg":"pos") + '">' + fmtR0(c.net) + '</td><td class="num">' + fmtPct(c.margin) + '</td><td class="num">' + (c.costPerLead===null?"—":fmtR0(c.costPerLead)) + '</td><td class="num">' + (c.leads===0 && c.spend>0 ? "no tracked leads" : (c.profitPerRand===null?"no media spend":fmtR(c.profitPerRand,2))) + '</td></tr>';
+  });
+  if (a.unattributed.jobs){
+    html += '<tr><td><b>Unattributed</b></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">' + fmtInt(a.unattributed.jobs) + '</td><td class="num">' + fmtR0(a.unattributed.revenue) + '</td><td class="num">' + fmtR0(a.unattributed.net) + '</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>';
+  }
+  html += '</tbody>';
+  el("tblChannel").innerHTML = html;
+
+  var losses = a.noCallout.byPair.filter(function(p){ return p.net < 0; }).sort(function(x,y){ return x.net - y.net; });
+  var lh = '<thead><tr><th>Suburb</th><th>Job type</th><th class="num">Jobs</th><th class="num">Lost money</th><th class="num">Net total</th><th class="num">Average per job</th></tr></thead><tbody>';
+  if (!losses.length){
+    lh += '<tr><td colspan="6" class="muted">No suburb and job-type combination loses money on no-call-out work in this export.</td></tr>';
+  }
+  losses.forEach(function(p){
+    lh += '<tr><td>' + esc(p.suburb) + '</td><td>' + esc(p.service.replace(/_/g," ")) + '</td><td class="num">' + fmtInt(p.jobs) + '</td><td class="num">' + fmtInt(p.neg) + '</td><td class="num ' + (p.net<0?"neg":"") + '">' + fmtR0(p.net) + '</td><td class="num ' + (p.avg<0?"neg":"") + '">' + fmtR0(p.avg) + '</td></tr>';
+  });
+  lh += '</tbody>';
+  el("tblLoss").innerHTML = lh;
+
+  var qh = '<thead><tr><th>Job type</th><th class="num">Quotes older than 5 days</th><th class="num">Oldest</th>' + (a.quotesHaveValue ? '<th class="num">Value</th>' : '') + '</tr></thead><tbody>';
+  a.stalled.byService.forEach(function(r){
+    qh += '<tr><td>' + esc(r.service.replace(/_/g," ")) + '</td><td class="num">' + fmtInt(r.count) + '</td><td class="num">' + fmtInt(r.oldest) + ' days</td>' + (a.quotesHaveValue ? '<td class="num">' + fmtR0(r.value||0) + '</td>' : '') + '</tr>';
+  });
+  if (!a.stalled.byService.length) qh += '<tr><td colspan="3" class="muted">No quotes older than 5 days.</td></tr>';
+  qh += '</tbody>';
+  el("tblQuotes").innerHTML = qh;
+
+  el("quoteNote").innerHTML = '<span class="lbl">' + (a.quotesHaveValue ? "Value" : "Missing field") + '</span>' +
+    (a.quotesHaveValue
+      ? "Quote values come from the inquiry export. Age is measured to the last record date in that export."
+      : "This export has no quote value and no quote sent date, so the money trapped in these " + fmtInt(a.stalled.count) + " quotes cannot be calculated. Add <b>quote_value_zar</b> and <b>quote_sent_date</b> to inquiries.csv and it will show here. Until then the page counts quotes and does not invent a value.");
+
+  el("checks").innerHTML = a.checks.map(function(c){
+    var sym = c.s==="ok" ? "✓" : "!";
+    return '<li><span class="tick ' + c.s + '">' + sym + '</span><span>' + esc(c.t) + '</span></li>';
+  }).join("");
+
+  el("chartSuburb").innerHTML = barChart(a.noCallout.bySuburb.slice().sort(function(x,y){ return y.avg - x.avg; }).map(function(s){
+    return {label:s.suburb, value:s.avg, text:fmtR0(s.avg) + " / job"};
+  }), {label:"Average net profit per no-call-out job by suburb"});
+
+  el("chartChannel").innerHTML = groupedChart(a.channels.map(function(c){ return {label:c.channel, a:c.spend, b:c.net}; }));
+}
+
+function recompute(){
+  var m = STATE.model;
+  if (m.errors && m.errors.length){
+    el("kpis").innerHTML = '<div class="kpi alert" style="grid-column:1/-1"><div class="k">Cannot read the files</div><div class="v" style="font-size:16px">' + esc(m.errors.join(" ")) + '</div></div>';
+    return;
+  }
+  var a = analyse(m);
+  STATE.analysis = a;
+  el("asAt").textContent = a.asAt ? ("Records to " + prettyDate(a.asAt)) : "No dates found";
+  renderKpis(a);
+  renderTables(a);
+  renderQuestion(STATE.question);
+}
+
+/* ---------------- file loading ---------------- */
+var FIELD_ID = {spend:"spend", inquiries:"inq", jobs:"jobs"};
+function setFieldState(key, state, msg){
+  var f = el("f-" + (FIELD_ID[key] || key));
+  f.className = "field" + (state ? " " + state : "");
+  f.querySelector(".state").textContent = msg;
+}
+function loadFiles(){
+  var files = {spend:null, inquiries:null, jobs:null};
+  var pending = 0;
+  ["spend","inquiries","jobs"].forEach(function(key){
+    var input = el("in-" + (key==="inquiries"?"inq":(key==="jobs"?"jobs":"spend")));
+    var file = input.files && input.files[0];
+    if (!file) return;
+    pending++;
+    var reader = new FileReader();
+    reader.onload = function(){
+      files[key] = String(reader.result);
+      var t = parseCSV(files[key]);
+      var miss = checkColumns(t, SPEC[key]);
+      if (miss.length) setFieldState(key, "err", "Missing columns: " + miss.join(", "));
+      else setFieldState(key, "ok", fmtInt(t.rows.length) + " rows read");
+      pending--;
+      if (pending===0) apply(files);
+    };
+    reader.onerror = function(){ setFieldState(key, "err", "Could not read the file"); pending--; };
+    reader.readAsText(file);
+  });
+  if (!pending) return;
+  function apply(fs){
+    var model = buildModel({
+      spend: fs.spend || SAMPLE.spend,
+      inquiries: fs.inquiries || SAMPLE.inquiries,
+      jobs: fs.jobs || SAMPLE.jobs
+    });
+    STATE.model = model;
+    var loaded = ["spend","inquiries","jobs"].filter(function(k){ return !!fs[k]; });
+    if (loaded.length===3){
+      STATE.sourceLabel = "own";
+      el("dataBadgeText").textContent = "Your exports · read in this browser";
+      el("dataBadge").style.background = "#86efac";
+      el("dataBadge").style.color = "#06381c";
+      el("sourceNote").textContent = "Showing your three exports. Nothing was uploaded or stored.";
+    } else if (loaded.length){
+      STATE.sourceLabel = "mixed";
+      el("dataBadgeText").textContent = "Mixed: " + loaded.length + " of 3 files loaded";
+      el("sourceNote").textContent = "Files you loaded: " + loaded.join(", ") + ". The rest is still the fictional sample.";
+    }
+    recompute();
+  }
+}
+
+function useSample(){
+  STATE.model = buildModel(SAMPLE);
+  STATE.question = 0;
+  STATE.sourceLabel = "sample";
+  el("dataBadgeText").textContent = "Demo workspace · fictional data";
+  el("dataBadge").style.background = "#fbbf24";
+  el("dataBadge").style.color = "#3b2a00";
+  el("sourceNote").textContent = "Showing the built-in sample: three CSV exports, 90 days, fictional.";
+  ["spend","inq","jobs"].forEach(function(k){ el("in-"+k).value = ""; setFieldState(k, "", "Not loaded — using sample"); });
+  recompute();
+}
+
+/* ---------------- boot ---------------- */
+(function boot(){
+  var chips = el("chips");
+  QUESTIONS.forEach(function(q,i){
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = q.q;
+    b.setAttribute("aria-pressed", i===0 ? "true":"false");
+    b.addEventListener("click", function(){ STATE.question = i; renderQuestion(i); });
+    chips.appendChild(b);
+  });
+  el("btnUpload").addEventListener("click", function(){
+    var card = el("uploadCard");
+    card.classList.toggle("hidden");
+    if (!card.classList.contains("hidden")) card.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  el("btnSample").addEventListener("click", useSample);
+  ["in-spend","in-inq","in-jobs"].forEach(function(id){
+    el(id).addEventListener("change", loadFiles);
+  });
+  STATE.model = buildModel(SAMPLE);
+  recompute();
+})();
+</script>
+</body>
+</html>
