@@ -466,7 +466,7 @@ button,select{font:inherit;cursor:pointer;color:inherit}
         tip(r2, (r.label2 || "Comparison") + ": " + (o.fmt || E.money)(r.value2));
         s.appendChild(r2);
       }
-      var lab = sv("text", { x: cx, y: zero + (v < 0 ? 18 : -9), class: "val", "text-anchor": "middle" });
+      var lab = sv("text", { x: cx, y: v < 0 ? bot + 16 : top - 8, class: "val", "text-anchor": "middle" });
       lab.textContent = (o.fmt || E.moneyShort)(v);
       s.appendChild(lab);
       var xl = sv("text", { x: cx, y: y1 + 20, class: "axis axis-x", "text-anchor": "middle" });
@@ -516,7 +516,7 @@ button,select{font:inherit;cursor:pointer;color:inherit}
       lab.textContent = r.label.length > 34 ? r.label.slice(0, 33) + "…" : r.label;
       tip(lab, r.label);
       s.appendChild(lab);
-      var val = sv("text", { x: r.value >= 0 ? vx + 8 : vx - 8, y: cy + 4, class: "val", "text-anchor": r.value >= 0 ? "start" : "end" });
+      var val = sv("text", { x: r.value >= 0 ? vx + 8 : zero + 8, y: cy + 4, class: "val", "text-anchor": "start" });
       val.textContent = (o.fmt || E.money)(r.value);
       s.appendChild(val);
     });
@@ -526,10 +526,11 @@ button,select{font:inherit;cursor:pointer;color:inherit}
 
   /* stacked bars, rows of named segments */
   function stack(host, o) {
-    var rows = o.rows || [], keys = o.keys || [];
+    var rows = o.rows || [];
+    var keys = (o.keys || []).map(function (k) { return typeof k === "string" ? { key: k } : k; });
     var W = o.width || 1000, H = o.height || 380, pad = { l: 70, r: 8, t: 26, b: 66 };
     var s = frame(host, W, H);
-    var totals = rows.map(function (r) { return keys.reduce(function (a, k) { return a + Math.max(r.vals[k] || 0, 0); }, 0); });
+    var totals = rows.map(function (r) { return keys.reduce(function (a, k) { return a + Math.max(r.vals[k.key] || 0, 0); }, 0); });
     var max = E.niceMax(Math.max.apply(null, totals.concat([1])));
     var x0 = pad.l, x1 = W - pad.r, y0 = pad.t, y1 = H - pad.b;
     var band = (x1 - x0) / Math.max(rows.length, 1);
@@ -538,12 +539,12 @@ button,select{font:inherit;cursor:pointer;color:inherit}
     rows.forEach(function (r, i) {
       var cx = x0 + band * i + band / 2, acc = 0;
       keys.forEach(function (k) {
-        var v = Math.max(r.vals[k] || 0, 0);
+        var v = Math.max(r.vals[k.key] || 0, 0);
         if (!v) return;
         var h = v / max * (y1 - y0);
         var yy = y1 - acc - h;
-        var rect = sv("rect", { x: cx - bw / 2, y: yy, width: bw, height: Math.max(h, 1), rx: 2, fill: r.colors && r.colors[k] ? r.colors[k] : (k.color || "#94a3b8") });
-        tip(rect, r.label + " · " + (k.name || k.key || k) + ": " + (o.fmt || E.money)(v));
+        var rect = sv("rect", { x: cx - bw / 2, y: yy, width: bw, height: Math.max(h, 1), rx: 2, fill: (r.colors && r.colors[k.key]) || k.color || "#94a3b8" });
+        tip(rect, r.label + " · " + (k.name || k.key) + ": " + (o.fmt || E.money)(v));
         s.appendChild(rect);
         acc += h;
       });
@@ -976,7 +977,7 @@ button,select{font:inherit;cursor:pointer;color:inherit}
           { k: "Worst job type", v: worst ? E.money(worst.value) : "—", n: worst ? worst.label : "" },
           { k: "Midrand small repairs", v: E.money(midLoss), n: E.plural(mid.length, "job") + " after diesel" }
         ],
-        chart: { kind: "barsH", rows: rows, fmt: E.money, labelWidth: 260, rowH: 38 },
+        chart: { kind: "barsH", rows: rows, fmt: E.money, labelWidth: 290, rowH: 38 },
         narr: [
           "Every job card is invoiced value less parts, labour at the card rate and diesel. <b>" + E.num(M.lossJobs.length) + "</b> of them come out below zero, " + E.money(M.lossTotal) + " in total.",
           "Midrand small repairs carry <b>" + E.money(midLoss) + "</b> of that across " + E.plural(mid.length, "job") + ". These are the no-call-out-fee jobs: the drive out and back costs more than the repair bills.",
